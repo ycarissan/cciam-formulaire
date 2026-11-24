@@ -283,6 +283,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
             <option value="Mesosud Santé">Mesosud Santé</option>
             <option value="Massilia">Massilia</option>
           </select><div class="hint" data-en="If your laboratory is affiliated with one of these programmes, select it.">Si votre laboratoire est rattaché à l'un de ces projets, sélectionnez-le.</div>
+          <div class="hint" id="c_prog_auto" style="display:none"></div>
           <div class="err-msg" data-en="Choose a programme, or “None”.">Choisissez un projet, ou « Aucun ».</div></div>
         <div class="field"><label class="lbl req" for="c_health" data-en="Does the project use health data?">Le projet utilise-t-il des données de santé ?</label>
           <select id="c_health" data-reqif="C">
@@ -549,7 +550,29 @@ function updateAccess(){
   $$('.sub').forEach(s=>s.classList.toggle('show',s.dataset.for===a));
   $('#configLead').textContent=a?T(`Configuration de votre demande — ${ACCESS[a][0]}.`,`Configure your request — ${ACCESS[a][1]}.`):T('Choisissez d\'abord un type d\'accès.','Please choose an access type first.');
 }
-$$('input[name=access]').forEach(r=>r.addEventListener('change',updateAccess));
+$$('input[name=access]').forEach(r=>r.addEventListener('change',()=>{updateAccess();updateProg();}));
+/* Laboratoires rattachés à un projet : code RNSR, ou nom saisi hors RNSR (comparaison sans accents ni casse) */
+const PROG_LABS={
+  '4D-omics':{rnsr:['201220346T'/* INT — Institut de Neurosciences de la Timone, UMR 7289 */],noms:['laennec'/* Institut Laënnec (AMU), absent du RNSR */]},
+};
+function labName(){ return $('#co_lab_out').checked?v('co_lab_free'):(labSel?.line||''); }
+function labProg(){
+  const out=$('#co_lab_out').checked, code=v('co_lab_rnsr'), txt=norm(labName());
+  for(const [p,m] of Object.entries(PROG_LABS)) if((!out&&m.rnsr.includes(code))||m.noms.some(n=>txt.includes(n))) return p;
+  return '';
+}
+function updateProg(){
+  const p=labProg(), sel=$('#c_prog'), box=$('#c_prog_auto');
+  if(p&&access()==='C'&&!sel.value){ sel.value=p; save(); }
+  const bad=p&&sel.value&&sel.value!==p;
+  box.style.display=p?'block':'none';
+  box.style.color=bad?'#b00020':'';
+  box.textContent=!p?'':bad
+    ?T(`⚠ Votre laboratoire (${labName()}) fait partie de ${p}. Vérifiez ce choix.`,`⚠ Your laboratory (${labName()}) is part of ${p}. Please check this choice.`)
+    :T(`Votre laboratoire (${labName()}) fait partie de ${p}.`,`Your laboratory (${labName()}) is part of ${p}.`);
+}
+['input','change'].forEach(ev=>{$('#c_prog').addEventListener(ev,updateProg);$('#co_lab_free').addEventListener(ev,updateProg);});
+$('#co_lab_out').addEventListener('change',updateProg);
 function updateHealth(){ $('#f-c_health_det').style.display=$('#c_health').value==='yes'?'block':'none'; }
 ['input','change'].forEach(ev=>$('#c_health').addEventListener(ev,updateHealth));
 function deadline(){
@@ -600,9 +623,9 @@ function pickLab(r){
   labSel={code:r[0],line:labLine(r),meta:labMeta(r),url:ficheUrl(r[0])};
   $('#co_lab_rnsr').value=labSel.code; $('#co_lab').value=JSON.stringify(labSel);
   $('#labSearch').value=''; $('#labList').classList.remove('open');
-  renderLab(); save();
+  renderLab(); updateProg(); save();
 }
-function clearLab(){ $('#co_lab_rnsr').value=''; $('#co_lab').value=''; labSel=null; renderLab(); save(); setTimeout(()=>$('#labSearch').focus(),0); }
+function clearLab(){ $('#co_lab_rnsr').value=''; $('#co_lab').value=''; labSel=null; renderLab(); updateProg(); save(); setTimeout(()=>$('#labSearch').focus(),0); }
 function renderLab(){
   try{labSel=v('co_lab')?JSON.parse(v('co_lab')):null;}catch{labSel=null;}
   const out=$('#co_lab_out').checked;
@@ -739,7 +762,7 @@ function renderReview(){
   const hrs=p=>[[T('Heures CPU','CPU hours'),nf(num(p+'_cpu'))+' h'],[T('Heures GPU','GPU hours'),nf(num(p+'_gpu'))+' h'],[T('Total éq. CPU','Total CPU-h eq.'),`<b>${nf(eqHours(p))} h</b>`]];
   if(A==='A') conf=[...hrs('a'),[T('Début souhaité','Desired start'),v('a_start')||'—'],[T('Objectif','Goal'),show(v('a_goal'))]];
   if(A==='B') conf=[...hrs('b'),[T('Justification','Justification'),show(v('b_just'))]];
-  if(A==='C') conf=[['Image',show(selText('c_image'))],[T('Gabarit','Flavour'),show(selText('c_flavor'))],[T('Nombre de VM','Number of VMs'),v('c_vms')],[T('Durée','Duration'),show(selText('c_dur'))],[T('Projet de rattachement','Affiliated programme'),show(selText('c_prog'))],[T('Données de santé','Health data'),show(selText('c_health'))+(v('c_health')==='yes'?'<br>'+show(v('c_health_det')):'')],[T('Usage','Use'),esc(v('c_use'))||'—']];
+  if(A==='C') conf=[['Image',show(selText('c_image'))],[T('Gabarit','Flavour'),show(selText('c_flavor'))],[T('Nombre de VM','Number of VMs'),v('c_vms')],[T('Durée','Duration'),show(selText('c_dur'))],[T('Projet de rattachement','Affiliated programme'),show(selText('c_prog'))+(labProg()&&v('c_prog')&&v('c_prog')!==labProg()?`<br><span class="missing">${T('⚠ laboratoire rattaché à ','⚠ laboratory affiliated with ')+labProg()}</span>`:'')],[T('Données de santé','Health data'),show(selText('c_health'))+(v('c_health')==='yes'?'<br>'+show(v('c_health_det')):'')],[T('Usage','Use'),esc(v('c_use'))||'—']];
   const tiers=$$('input[name=tier]:checked').map(c=>c.value==='meso'?T('Autre mésocentre','Other mésocentre'):c.value).join(', ');
   const sec=(t,id,rows)=>`<section><h3>${t}<button type="button" class="btn sm ghost" onclick="goId('${id}')">${T('Modifier','Edit')}</button></h3><dl>${rows.map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl></section>`;
   $('#reviewBox').innerHTML=
@@ -788,7 +811,7 @@ function apply(d){
   Object.entries(d).forEach(([k,x])=>{const el=document.getElementById(k);if(el&&'value' in el&&el.type!=='file'){el.type==='checkbox'?el.checked=!!x:el.value=x??'';el.dispatchEvent(new Event('input'));}});
   $$('input[name=access]').forEach(r=>r.checked=r.value===d.access);
   $$('input[name=tier]').forEach(c=>c.checked=(d.tiers||[]).includes(c.value));
-  updateAccess();updateHealth();updateEquiv();renderLab();renderKw();renderPeople();renderArts();renderSw();
+  updateAccess();updateHealth();updateEquiv();renderLab();updateProg();renderKw();renderPeople();renderArts();renderSw();
 }
 function renderSaveState(){
   $('#saveState').textContent=!saveMsg?T('Brouillon non enregistré','Draft not saved yet')
