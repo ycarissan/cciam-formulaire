@@ -275,7 +275,25 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
             <option value="1" data-en="1 month">1 mois</option><option value="3" data-en="3 months">3 mois</option>
             <option value="6" data-en="6 months">6 mois</option><option value="12" data-en="12 months">12 mois</option>
           </select><div class="err-msg" data-en="Choose a duration.">Choisissez une durée.</div></div>
+        <div class="field"><label class="lbl req" for="c_prog" data-en="Affiliated programme">Projet de rattachement</label>
+          <select id="c_prog" data-reqif="C">
+            <option value="" data-en="Choose…">Choisir…</option>
+            <option value="none" data-en="None">Aucun</option>
+            <option value="4D-omics">4D-omics</option>
+            <option value="Mesosud Santé">Mesosud Santé</option>
+            <option value="Massilia">Massilia</option>
+          </select><div class="hint" data-en="If your laboratory is affiliated with one of these programmes, select it.">Si votre laboratoire est rattaché à l'un de ces projets, sélectionnez-le.</div>
+          <div class="err-msg" data-en="Choose a programme, or “None”.">Choisissez un projet, ou « Aucun ».</div></div>
+        <div class="field"><label class="lbl req" for="c_health" data-en="Does the project use health data?">Le projet utilise-t-il des données de santé ?</label>
+          <select id="c_health" data-reqif="C">
+            <option value="" data-en="Choose…">Choisir…</option>
+            <option value="no" data-en="No">Non</option>
+            <option value="yes" data-en="Yes">Oui</option>
+          </select><div class="err-msg" data-en="Please answer.">Veuillez répondre.</div></div>
       </div>
+      <div class="field" id="f-c_health_det" style="display:none"><label class="lbl req" for="c_health_det" data-en="Health data: details">Données de santé : précisions</label>
+        <textarea id="c_health_det" data-max="500" style="min-height:70px" data-ph="nature des données (pseudonymisées, anonymisées…), origine, autorisations obtenues (CNIL, comité d'éthique…)" data-ph-en="type of data (pseudonymised, anonymised…), source, authorisations obtained (CNIL, ethics committee…)"></textarea>
+        <div class="err-msg" data-en="Required when the project uses health data.">Requis si le projet utilise des données de santé.</div></div>
       <div class="field"><label class="lbl" for="c_use" data-en="Intended use of the VM">Usage prévu de la VM</label>
         <textarea id="c_use" data-max="500" style="min-height:70px" data-ph="ex. serveur JupyterHub pour l'équipe, base de données, service web…" data-ph-en="e.g. JupyterHub server for the team, database, web service…"></textarea></div>
     </div>
@@ -507,6 +525,7 @@ function validate(step,show=true){
     if(!access()) ok=false;
     if(access()==='A'){const e=eqHours('a'); ok=setErr($('#f-a_eq'),!(e>0&&e<=DISCOVERY_MAX),show)&&ok;}
     if(access()==='B') ok=setErr($('#f-b_eq'),!(eqHours('b')>0),show)&&ok;
+    if(access()==='C'&&v('c_health')==='yes'){const d=v('c_health_det'); ok=setErr($('#f-c_health_det'),!d||d.length>500,show)&&ok;}
   }
   if(id==='s-resp'){const okLab=$('#co_lab_out').checked?!!v('co_lab_free'):!!v('co_lab_rnsr'); ok=setErr($('#f-lab'),!okLab,show)&&ok;}
   if(id==='s-science') ok=setErr($('#f-kw'),keywords.length===0,show)&&ok;
@@ -531,6 +550,8 @@ function updateAccess(){
   $('#configLead').textContent=a?T(`Configuration de votre demande — ${ACCESS[a][0]}.`,`Configure your request — ${ACCESS[a][1]}.`):T('Choisissez d\'abord un type d\'accès.','Please choose an access type first.');
 }
 $$('input[name=access]').forEach(r=>r.addEventListener('change',updateAccess));
+function updateHealth(){ $('#f-c_health_det').style.display=$('#c_health').value==='yes'?'block':'none'; }
+['input','change'].forEach(ev=>$('#c_health').addEventListener(ev,updateHealth));
 function deadline(){
   const d=new Date('2027-01-31T23:59:59'), days=Math.ceil((d-new Date())/864e5);
   $('#deadlineB').innerHTML=T(
@@ -718,7 +739,7 @@ function renderReview(){
   const hrs=p=>[[T('Heures CPU','CPU hours'),nf(num(p+'_cpu'))+' h'],[T('Heures GPU','GPU hours'),nf(num(p+'_gpu'))+' h'],[T('Total éq. CPU','Total CPU-h eq.'),`<b>${nf(eqHours(p))} h</b>`]];
   if(A==='A') conf=[...hrs('a'),[T('Début souhaité','Desired start'),v('a_start')||'—'],[T('Objectif','Goal'),show(v('a_goal'))]];
   if(A==='B') conf=[...hrs('b'),[T('Justification','Justification'),show(v('b_just'))]];
-  if(A==='C') conf=[['Image',show(selText('c_image'))],[T('Gabarit','Flavour'),show(selText('c_flavor'))],[T('Nombre de VM','Number of VMs'),v('c_vms')],[T('Durée','Duration'),show(selText('c_dur'))],[T('Usage','Use'),esc(v('c_use'))||'—']];
+  if(A==='C') conf=[['Image',show(selText('c_image'))],[T('Gabarit','Flavour'),show(selText('c_flavor'))],[T('Nombre de VM','Number of VMs'),v('c_vms')],[T('Durée','Duration'),show(selText('c_dur'))],[T('Projet de rattachement','Affiliated programme'),show(selText('c_prog'))],[T('Données de santé','Health data'),show(selText('c_health'))+(v('c_health')==='yes'?'<br>'+show(v('c_health_det')):'')],[T('Usage','Use'),esc(v('c_use'))||'—']];
   const tiers=$$('input[name=tier]:checked').map(c=>c.value==='meso'?T('Autre mésocentre','Other mésocentre'):c.value).join(', ');
   const sec=(t,id,rows)=>`<section><h3>${t}<button type="button" class="btn sm ghost" onclick="goId('${id}')">${T('Modifier','Edit')}</button></h3><dl>${rows.map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl></section>`;
   $('#reviewBox').innerHTML=
@@ -767,7 +788,7 @@ function apply(d){
   Object.entries(d).forEach(([k,x])=>{const el=document.getElementById(k);if(el&&'value' in el&&el.type!=='file'){el.type==='checkbox'?el.checked=!!x:el.value=x??'';el.dispatchEvent(new Event('input'));}});
   $$('input[name=access]').forEach(r=>r.checked=r.value===d.access);
   $$('input[name=tier]').forEach(c=>c.checked=(d.tiers||[]).includes(c.value));
-  updateAccess();updateEquiv();renderLab();renderKw();renderPeople();renderArts();renderSw();
+  updateAccess();updateHealth();updateEquiv();renderLab();renderKw();renderPeople();renderArts();renderSw();
 }
 function renderSaveState(){
   $('#saveState').textContent=!saveMsg?T('Brouillon non enregistré','Draft not saved yet')
