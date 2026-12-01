@@ -24,6 +24,10 @@ Demande de ressources CCIAM
 ├─ 3. Équipe ── personnes impliquées (nom ★ + courriel valide ★ pour chacune)
 │
 ├─ 4. Projet scientifique
+│    ├─ Nature du projet ★ ── Recherche académique
+│    │                        │ Projet collaboratif (avec un partenaire socio-économique)
+│    │                        │ Prestation de service
+│    │                        │ Service à une plateforme AMU
 │    ├─ Description ★ (1 500 car.)
 │    ├─ Mots-clés ★ (au moins 1)
 │    ├─ Comité thématique GENCI ★ ── CT1 … CT10

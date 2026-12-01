@@ -227,6 +227,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
   <div class="card" id="s-science" data-title="Projet scientifique" data-title-en="Science">
     <h2 data-en="Scientific project">Projet scientifique</h2>
     <p class="lead" data-en="Describe the scientific questions you plan to address with the requested resources.">Décrivez les questions scientifiques que vous comptez traiter avec les ressources demandées.</p>
+    <div class="field"><label class="lbl req" for="nature" data-en="Type of project">Nature du projet</label>
+      <select id="nature" required>
+        <option value="" data-en="Choose…">Choisir…</option>
+        <option value="academic" data-en="Academic research">Recherche académique</option>
+        <option value="collab" data-en="Collaborative project (with a socio-economic partner)">Projet collaboratif (avec un partenaire socio-économique)</option>
+        <option value="service" data-en="Service provision">Prestation de service</option>
+        <option value="platform" data-en="Service to an AMU platform">Service à une plateforme AMU</option>
+      </select><div class="err-msg" data-en="Required.">Requis.</div></div>
     <div class="field"><label class="lbl req" for="desc" data-en="Description of the research project">Description du projet de recherche</label>
       <div class="hint" data-en="Max 15 lines (~1,500 characters)">15 lignes max (~1 500 caractères)</div>
       <textarea id="desc" data-max="1500" required style="min-height:200px"></textarea>
@@ -785,7 +793,7 @@ function renderReview(){
     sec(T('Projet','Project'),'s-projet',[[T('Acronyme','Acronym'),show(v('acronym'))],[T('Titre','Title'),show(v('title'))]])+
     sec(T('Responsable','Coordinator'),'s-resp',[[T('Nom','Name'),show((v('co_first')+' '+v('co_last')).trim())],[T('Fonction','Position'),show(selText('co_pos'))],[T('Laboratoire','Lab'),labReview()],[T('Courriel','E-mail'),show(v('co_mail'))]])+
     sec(T('Équipe','Team'),'s-equipe',[[T('Personnes','People'),[esc(`${coord().first} ${coord().last} — ${T('Responsable','Coordinator')} — ${coord().mail}`),...people.map(p=>esc(`${p.first} ${p.last} — ${T(...STATUTS[p.pos]||['',''])} — ${p.mail}`))].join('\n')]])+
-    sec(T('Projet scientifique','Science'),'s-science',[[T('Mots-clés','Keywords'),show(keywords.join(', '))],[T('Comité','Committee'),show(selText('ct'))],['Description',show(v('desc'))],
+    sec(T('Projet scientifique','Science'),'s-science',[[T('Nature','Type'),show(selText('nature'))],[T('Mots-clés','Keywords'),show(keywords.join(', '))],[T('Comité','Committee'),show(selText('ct'))],['Description',show(v('desc'))],
       [T('Données de santé','Health data'),show(selText('health'))+(v('health')==='yes'?'<br>'+show(v('health_det')):'')],
       [T('Données personnelles (RGPD)','Personal data (GDPR)'),show(selText('rgpd'))+(v('rgpd')==='yes'?'<br>'+show(v('rgpd_det')):'')]])+
     sec(A?T(...ACCESS[A]):T('Type d\'accès','Access type'),'s-config',conf)+
