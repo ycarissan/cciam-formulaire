@@ -14,6 +14,9 @@ Demande de ressources CCIAM
 │    └─ Titre ★ (200 car.)
 │
 ├─ 2. Responsable
+│    ├─ ORCID (facultatif) ──► « Remplir depuis ORCID » (API publique)
+│    │     remplit nom/prénom (et courriel s'il est public), propose la fonction
+│    │     et le laboratoire RNSR ; ne remplace jamais un champ déjà rempli
 │    ├─ Prénom ★, Nom ★, Courriel ★, Téléphone
 │    ├─ Fonction ★ ── PR │ MCF │ DR │ CR │ IR │ IE │ Autre poste permanent
 │    ├─ Laboratoire ★
@@ -22,6 +25,7 @@ Demande de ressources CCIAM
 │    └─ ☐ Poste permanent à AMU ou dans un établissement partenaire ★
 │
 ├─ 3. Équipe ── personnes impliquées (nom ★ + courriel valide ★ pour chacune)
+│    └─ ORCID par personne (facultatif) ──► remplit nom/prénom, propose le statut
 │
 ├─ 4. Projet scientifique
 │    ├─ Nature du projet ★

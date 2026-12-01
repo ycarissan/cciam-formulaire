@@ -77,7 +77,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 .radios label{border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:.9rem;display:flex;gap:8px;align-items:center}
 .radios label:has(input:checked){border-color:var(--brand);background:var(--brand-2);color:var(--brand)}
 .row-item{display:grid;gap:10px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#fcfdfe}
-.people .row-item{grid-template-columns:1fr 1fr 1fr 1.3fr auto}
+.people .row-item{grid-template-columns:1.25fr 1fr 1fr 1fr 1.3fr auto}
+.people .row-item .orcid-status{grid-column:1/-1;margin-top:-4px}
+.orcid-cell{display:flex;gap:6px;align-items:center}
+.orcid-cell input{flex:1;min-width:0;font-variant-numeric:tabular-nums}
+.orcid-status{font-size:.82rem;color:var(--muted);margin-top:4px}
+.orcid-status:empty{display:none}
+.orcid-status.ok{color:var(--ok)}.orcid-status.bad{color:var(--err)}
+.orcid-status ul{margin:4px 0 0;padding-left:18px;color:var(--muted)}
+.orcid-status .btn{margin-top:6px}
 .articles .row-item{grid-template-columns:1fr auto auto}
 @media(max-width:800px){.people .row-item,.articles .row-item{grid-template-columns:1fr}}
 .doi-status{font-size:.8rem;margin-top:4px;color:var(--muted)}
@@ -177,6 +185,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
   <div class="card" id="s-resp" data-title="Responsable" data-title-en="Coordinator">
     <h2 data-en="Project coordinator">Responsable du projet</h2>
     <p class="lead" data-en="The coordinator is directly responsible for how the resources are used and must hold a permanent position at Aix-Marseille Université (AMU) or one of its partner institutions.">Le ou la responsable répond directement de l'utilisation des ressources et doit occuper un poste permanent à Aix-Marseille Université (AMU) ou dans l'un de ses établissements partenaires.</p>
+    <div class="field" id="f-co_orcid"><label class="lbl" for="co_orcid">ORCID</label>
+      <div class="hint" data-en="Optional: fills in the name, and suggests the position and laboratory from the public ORCID record. Nothing already entered is overwritten.">Facultatif : remplit le nom et propose la fonction et le laboratoire à partir du profil ORCID public. Les champs déjà remplis ne sont pas modifiés.</div>
+      <div class="orcid-cell"><input type="text" id="co_orcid" inputmode="text" autocomplete="off" placeholder="0000-0000-0000-0000">
+        <button type="button" class="btn sm" id="co_orcid_btn" data-en="Fill from ORCID">Remplir depuis ORCID</button></div>
+      <div class="orcid-status" id="co_orcid_status"></div>
+      <div class="err-msg" data-en="Invalid ORCID (format 0000-0000-0000-000X).">ORCID invalide (format 0000-0000-0000-000X).</div></div>
     <div class="grid g3">
       <div class="field"><label class="lbl req" for="co_first" data-en="First name">Prénom</label><input type="text" id="co_first" required><div class="err-msg" data-en="Required.">Requis.</div></div>
       <div class="field"><label class="lbl req" for="co_last" data-en="Last name">Nom</label><input type="text" id="co_last" required><div class="err-msg" data-en="Required.">Requis.</div></div>
@@ -490,7 +504,7 @@ function setLang(l){
   $$('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
   $$('.gpuhint').forEach(h=>h.textContent=T(`heures·GPU — 1 h GPU = ${GPU_TO_CPU} h CPU`,`GPU-hours — 1 GPU-h = ${GPU_TO_CPU} CPU-h`));
   try{localStorage.setItem('cciam-lang',l);}catch{}
-  buildStepper(); rnsrInfo(); renderLab(); renderPeople(); renderArts(); updateAccess(); updateEquiv(); deadline(); renderSaveState(); go(cur,false);
+  buildStepper(); rnsrInfo(); renderLab(); renderCoOrcid(); renderPeople(); renderArts(); updateAccess(); updateEquiv(); deadline(); renderSaveState(); go(cur,false);
 }
 $$('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 
@@ -555,13 +569,13 @@ function validate(step,show=true){
     if(access()==='A'){const e=eqHours('a'); ok=setErr($('#f-a_eq'),!(e>0&&e<=DISCOVERY_MAX),show)&&ok;}
     if(access()==='B') ok=setErr($('#f-b_eq'),!(eqHours('b')>0),show)&&ok;
   }
-  if(id==='s-resp'){const okLab=$('#co_lab_out').checked?!!v('co_lab_free'):!!v('co_lab_rnsr'); ok=setErr($('#f-lab'),!okLab,show)&&ok;}
+  if(id==='s-resp'){ok=setErr($('#f-co_orcid'),!!v('co_orcid')&&!orcidNorm(v('co_orcid')),show)&&ok; const okLab=$('#co_lab_out').checked?!!v('co_lab_free'):!!v('co_lab_rnsr'); ok=setErr($('#f-lab'),!okLab,show)&&ok;}
   if(id==='s-science'){
     ok=setErr($('#f-kw'),keywords.length===0,show)&&ok;
     if(natureNeedsName()) ok=setErr($('#f-nature_det'),!v('nature_det'),show)&&ok;
     ['health','rgpd'].forEach(k=>{ if(v(k)==='yes'){const d=v(k+'_det'); ok=setErr($('#f-'+k+'_det'),!d||d.length>500,show)&&ok;} });
   }
-  if(id==='s-equipe'){const c=coord(); if(!c.last||!c.mail) ok=false; if(people.some(p=>!p.last.trim()||!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(p.mail))) ok=false;}
+  if(id==='s-equipe'){const c=coord(); if(!c.last||!c.mail) ok=false; if(people.some(p=>!p.last.trim()||!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(p.mail)||(p.orcid?.trim()&&!orcidNorm(p.orcid)))) ok=false;}
   if(id==='s-pub'){const bad=!articles.some(a=>a.doi.trim()); if(show)$('#artErr').style.display=bad?'block':'none'; ok=ok&&!bad;}
   if(show) $$('#stepList li')[step]?.classList.toggle('invalid',!ok);
   return ok;
@@ -716,28 +730,149 @@ function renderSw(){
   $$('#swBox button').forEach(b=>b.onclick=()=>{const s=b.dataset.s;software=software.includes(s)?software.filter(x=>x!==s):[...software,s];renderSw();save();});
 }
 
+/* ================= ORCID (API publique, sans clé) ================= */
+/* Normalise « https://orcid.org/0000-0002-1825-0097 », « 0000000218250097 »… ; '' si invalide (clé ISO 7064 11-2) */
+function orcidNorm(s){
+  const d=String(s||'').toUpperCase().replace(/^\s*(HTTPS?:\/\/)?(WWW\.)?ORCID\.ORG\//,'').replace(/[\s-]/g,'');
+  if(!/^\d{15}[\dX]$/.test(d)) return '';
+  let t=0; for(const c of d.slice(0,15)) t=(t+ +c)*2;
+  const r=(12-t%11)%11, k=r===10?'X':String(r);
+  return k===d[15]?d.replace(/(.{4})(?=.)/g,'$1-'):'';
+}
+async function orcidFetch(id){
+  const r=await fetch(`https://pub.orcid.org/v3.0/${id}/record`,{headers:{Accept:'application/json'}});
+  if(r.status===404) return null;
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const d=await r.json(), p=d.person||{}, n=p.name||{};
+  const jobs=(d['activities-summary']?.employments?.['affiliation-group']||[])
+    .map(g=>g.summaries?.[0]?.['employment-summary']).filter(e=>e&&!e['end-date'])
+    .map(e=>({org:e.organization?.name||'',dept:e['department-name']||'',role:e['role-title']||'',since:e['start-date']?.year?.value||''}));
+  return {first:n['given-names']?.value||'',last:n['family-name']?.value||'',
+          mail:(p.emails?.email||[]).map(e=>e.email).find(Boolean)||'',jobs};
+}
+/* Fonction du ou de la responsable devinée depuis l'intitulé du poste (texte libre, FR ou EN) */
+function guessCoPos(role){
+  const r=norm(role);
+  if(/maitre\S* de conf|associate prof/.test(r)) return 'MCF';
+  if(/direct\S* de recherche|research director|\bdr(ce|[12])?\b/.test(r)) return 'DR';
+  if(/charge\S* de recherche|research (scientist|fellow)|\bcr(cn|hc|[12])?\b/.test(r)) return 'CR';
+  if(/ingenieu\S* de recherche|research engineer/.test(r)) return 'IR';
+  if(/ingenieu\S* d.?etudes/.test(r)) return 'IE';
+  if(/professeu|^(full )?professor/.test(r)) return 'PR';
+  return '';
+}
+/* Statut d'un membre de l'équipe (clés de STATUTS) */
+function guessMemberPos(role){
+  const r=norm(role);
+  if(/post-?doc/.test(r)) return 'postdoc';
+  if(/doctorant|phd|doctoral|graduate student/.test(r)) return 'phd';
+  if(/stagiaire|intern|master/.test(r)) return 'intern';
+  return guessCoPos(role)?'perm':'';
+}
+/* Laboratoire RNSR correspondant à un employeur ORCID : n° d'unité, sigle ou libellé ; seulement si sans ambiguïté */
+function rnsrFromJob(j){
+  if(!RNSR_OK) return null;
+  const txt=[j.dept,j.org].filter(Boolean).join(' '), nt=norm(txt);
+  const one=a=>a.length===1?a[0]:null;
+  const u=txt.match(/\b(UMR|UPR|UAR|UMS|FRE|FR|IRL|EMR|ERL|UR|EA|U)\s*[-_]?\s*S?\s*(\d{3,4})\b/i);
+  if(u){const code=norm(u[1]+' '+u[2]); const m=one(RNSR.filter(r=>norm(r[3]).split(/\s*,\s*/).includes(code))); if(m) return m;}
+  for(const t of [j.dept,j.org].filter(Boolean)){
+    const x=norm(t).replace(/\s*\(.*?\)\s*/g,' ').trim();
+    const m=one(RNSR.filter(r=>norm(r[2])===x||norm(r[1])===x)); if(m) return m;
+  }
+  const par=txt.match(/\(([^)]{2,15})\)/); if(par){const m=one(RNSR.filter(r=>norm(r[1])===norm(par[1]))); if(m) return m;}
+  const inside=RNSR.filter(r=>r[2].length>=20&&nt.includes(norm(r[2])));
+  return one(inside);
+}
+const jobLine=j=>[j.org,j.dept,j.role,j.since?T('depuis ','since ')+j.since:''].filter(Boolean).map(esc).join(' · ');
+
+/* --- responsable --- */
+let coOrcid=null;   // {state:'load'|'ok'|'bad'|'notfound'|'net', info, lab}
+function renderCoOrcid(){
+  const el=$('#co_orcid_status'); if(!el) return; const s=coOrcid;
+  el.className='orcid-status'+(s?.state==='ok'?' ok':s&&s.state!=='load'?' bad':'');
+  if(!s){el.innerHTML='';return;}
+  if(s.state==='load'){el.textContent=T('Interrogation d\'ORCID…','Querying ORCID…');return;}
+  if(s.state==='notfound'){el.textContent=T('✗ Aucun profil ORCID avec cet identifiant.','✗ No ORCID record with this identifier.');return;}
+  if(s.state==='net'){el.textContent=T('⚠ ORCID injoignable (connexion ou réseau filtré). Saisissez les informations à la main.','⚠ ORCID unreachable (connection or filtered network). Please fill in the details by hand.');return;}
+  const i=s.info, labOk=s.lab&&!labSel&&!$('#co_lab_out').checked;
+  el.innerHTML=`✓ ${esc((i.first+' '+i.last).trim())}`+
+    (i.jobs.length?`<ul>${i.jobs.map(j=>`<li>${jobLine(j)}</li>`).join('')}</ul>`:` — <span style="color:var(--muted)">${T('aucun employeur public','no public employer')}</span>`)+
+    (labOk?`<button type="button" class="btn sm" id="co_orcid_lab">${T('Choisir le laboratoire : ','Use laboratory: ')}${esc(labLine(s.lab))}</button>`:'');
+  if(labOk) $('#co_orcid_lab').onclick=()=>{pickLab(s.lab);renderCoOrcid();};
+}
+async function fillCoFromOrcid(){
+  const f=$('#f-co_orcid'), id=orcidNorm(v('co_orcid'));
+  setErr(f,!id,true); if(!id){coOrcid=null;renderCoOrcid();return;}
+  $('#co_orcid').value=id; coOrcid={state:'load'}; renderCoOrcid();
+  try{
+    const i=await orcidFetch(id);
+    if(!i){coOrcid={state:'notfound'};renderCoOrcid();return;}
+    const fill=(fid,val)=>{const el=$('#'+fid); if(val&&!el.value.trim()){el.value=val;el.dispatchEvent(new Event('input'));}};
+    fill('co_first',i.first); fill('co_last',i.last); fill('co_mail',i.mail);
+    const pos=i.jobs.map(j=>guessCoPos(j.role)).find(Boolean); fill('co_pos',pos);
+    const lab=i.jobs.map(rnsrFromJob).find(Boolean)||null;
+    coOrcid={state:'ok',info:i,lab}; renderCoOrcid(); renderPeople(); save();
+  }catch(e){console.warn('ORCID',e);coOrcid={state:'net'};renderCoOrcid();}
+}
+$('#co_orcid_btn').onclick=fillCoFromOrcid;
+$('#co_orcid').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fillCoFromOrcid();}});
+$('#co_orcid').addEventListener('input',()=>{coOrcid=null;renderCoOrcid();$('#f-co_orcid').classList.remove('has-error');});
+
+/* --- membres de l'équipe --- */
+const memberOrcid=new WeakMap();   // personne -> {state, info}
+function memberOrcidHtml(p){
+  const s=memberOrcid.get(p); if(!s) return '';
+  if(s.state==='load') return T('Interrogation d\'ORCID…','Querying ORCID…');
+  if(s.state==='invalid') return T('✗ ORCID invalide (format 0000-0000-0000-000X).','✗ Invalid ORCID (format 0000-0000-0000-000X).');
+  if(s.state==='notfound') return T('✗ Aucun profil ORCID avec cet identifiant.','✗ No ORCID record with this identifier.');
+  if(s.state==='net') return T('⚠ ORCID injoignable : saisissez les informations à la main.','⚠ ORCID unreachable: please fill in the details by hand.');
+  const i=s.info; return `✓ ${esc((i.first+' '+i.last).trim())}`+(i.jobs.length?' — '+i.jobs.map(jobLine).join(' ; '):'');
+}
+async function fillMemberFromOrcid(p){
+  const id=orcidNorm(p.orcid);
+  if(!id){memberOrcid.set(p,{state:'invalid'});renderPeople();return;}
+  p.orcid=id; memberOrcid.set(p,{state:'load'}); renderPeople();
+  try{
+    const i=await orcidFetch(id);
+    if(!i){memberOrcid.set(p,{state:'notfound'});renderPeople();return;}
+    if(i.first&&!p.first.trim()) p.first=i.first;
+    if(i.last&&!p.last.trim()) p.last=i.last;
+    if(i.mail&&!p.mail.trim()) p.mail=i.mail;
+    const pos=i.jobs.map(j=>guessMemberPos(j.role)).find(Boolean); if(pos) p.pos=pos;
+    memberOrcid.set(p,{state:'ok',info:i}); renderPeople(); save();
+  }catch(e){console.warn('ORCID',e);memberOrcid.set(p,{state:'net'});renderPeople();}
+}
+
 /* ================= équipe ================= */
 const coord=()=>({first:v('co_first'),last:v('co_last'),mail:v('co_mail')});
 function renderPeople(){
   const c=coord(), cname=(c.first+' '+c.last).trim();
   const coordRow=`<div class="row-item coord-row">
+    <div class="ro">${orcidNorm(v('co_orcid'))?`<a href="https://orcid.org/${orcidNorm(v('co_orcid'))}" target="_blank" rel="noopener">${orcidNorm(v('co_orcid'))}</a>`:`<span style="color:var(--muted)">${T('ORCID —','ORCID —')}</span>`}</div>
     <div class="ro">${cname?esc(cname):`<span class="missing">${T('Nom à renseigner','Name to be filled in')}</span>`}</div>
     <div class="ro"><span class="badge">${T('Responsable','Coordinator')}</span></div>
     <div class="ro">${selText('co_pos')?esc(selText('co_pos')):'—'}</div>
     <div class="ro">${c.mail?esc(c.mail):`<span class="missing">${T('Courriel à renseigner','E-mail to be filled in')}</span>`}</div>
     <button type="button" class="btn sm ghost" onclick="goId('s-resp')" title="${T('Modifier dans l\'étape Responsable','Edit in the Coordinator step')}">✎</button></div>`;
   $('#peopleList').innerHTML=coordRow+people.map((p,i)=>`<div class="row-item">
+    <div class="orcid-cell"><input type="text" placeholder="ORCID" value="${esc(p.orcid||'')}" data-i="${i}" data-k="orcid" autocomplete="off">
+      <button type="button" class="btn sm" data-orcid="${i}" title="${T('Remplir depuis ORCID','Fill from ORCID')}">ORCID ↓</button></div>
     <input type="text" placeholder="${T('Prénom','First name')}" value="${esc(p.first)}" data-i="${i}" data-k="first">
     <input type="text" placeholder="${T('Nom','Last name')}" value="${esc(p.last)}" data-i="${i}" data-k="last">
     <select data-i="${i}" data-k="pos">${Object.entries(STATUTS).map(([k,o])=>`<option value="${k}" ${p.pos===k?'selected':''}>${T(o[0],o[1])}</option>`).join('')}</select>
     <input type="email" placeholder="${T('Courriel','E-mail')}" value="${esc(p.mail)}" data-i="${i}" data-k="mail">
-    <button type="button" class="btn sm danger" data-del="${i}" title="${T('Retirer','Remove')}">✕</button></div>`).join('');
-  $$('#peopleList [data-k]').forEach(el=>el.oninput=()=>{people[el.dataset.i][el.dataset.k]=el.value;save();});
+    <button type="button" class="btn sm danger" data-del="${i}" title="${T('Retirer','Remove')}">✕</button>
+    <div class="orcid-status ${memberOrcid.get(p)?.state==='ok'?'ok':memberOrcid.get(p)&&memberOrcid.get(p).state!=='load'?'bad':''}">${memberOrcidHtml(p)}</div></div>`).join('');
+  $$('#peopleList [data-k]').forEach(el=>el.oninput=()=>{const p=people[el.dataset.i]; p[el.dataset.k]=el.value; if(el.dataset.k==='orcid'){memberOrcid.delete(p); const st=el.closest('.row-item').querySelector('.orcid-status'); st.innerHTML=''; st.className='orcid-status';} save();});
+  $$('#peopleList [data-k=orcid]').forEach(el=>el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fillMemberFromOrcid(people[el.dataset.i]);}});
+  $$('#peopleList [data-orcid]').forEach(b=>b.onclick=()=>fillMemberFromOrcid(people[b.dataset.orcid]));
   $$('#peopleList [data-del]').forEach(b=>b.onclick=()=>{people.splice(+b.dataset.del,1);renderPeople();save();});
 }
 ['co_first','co_last','co_mail','co_pos'].forEach(id=>$('#'+id).addEventListener('input',renderPeople));
 $('#co_pos').addEventListener('change',renderPeople);
-$('#addPerson').onclick=()=>{people.push({first:'',last:'',pos:'phd',mail:''});renderPeople();save();};
+$('#addPerson').onclick=()=>{people.push({orcid:'',first:'',last:'',pos:'phd',mail:''});renderPeople();save();};
+$('#co_orcid').addEventListener('input',renderPeople);
 
 /* ================= publications + Crossref ================= */
 function renderArts(){
@@ -807,8 +942,8 @@ function renderReview(){
   const sec=(t,id,rows)=>`<section><h3>${t}<button type="button" class="btn sm ghost" onclick="goId('${id}')">${T('Modifier','Edit')}</button></h3><dl>${rows.map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl></section>`;
   $('#reviewBox').innerHTML=
     sec(T('Projet','Project'),'s-projet',[[T('Acronyme','Acronym'),show(v('acronym'))],[T('Titre','Title'),show(v('title'))]])+
-    sec(T('Responsable','Coordinator'),'s-resp',[[T('Nom','Name'),show((v('co_first')+' '+v('co_last')).trim())],[T('Fonction','Position'),show(selText('co_pos'))],[T('Laboratoire','Lab'),labReview()],[T('Courriel','E-mail'),show(v('co_mail'))]])+
-    sec(T('Équipe','Team'),'s-equipe',[[T('Personnes','People'),[esc(`${coord().first} ${coord().last} — ${T('Responsable','Coordinator')} — ${coord().mail}`),...people.map(p=>esc(`${p.first} ${p.last} — ${T(...STATUTS[p.pos]||['',''])} — ${p.mail}`))].join('\n')]])+
+    sec(T('Responsable','Coordinator'),'s-resp',[['ORCID',esc(orcidNorm(v('co_orcid')))||'—'],[T('Nom','Name'),show((v('co_first')+' '+v('co_last')).trim())],[T('Fonction','Position'),show(selText('co_pos'))],[T('Laboratoire','Lab'),labReview()],[T('Courriel','E-mail'),show(v('co_mail'))]])+
+    sec(T('Équipe','Team'),'s-equipe',[[T('Personnes','People'),[esc(`${coord().first} ${coord().last} — ${T('Responsable','Coordinator')} — ${coord().mail}${orcidNorm(v('co_orcid'))?' — ORCID '+orcidNorm(v('co_orcid')):''}`),...people.map(p=>esc(`${p.first} ${p.last} — ${T(...STATUTS[p.pos]||['',''])} — ${p.mail}${orcidNorm(p.orcid)?' — ORCID '+orcidNorm(p.orcid):''}`))].join('\n')]])+
     sec(T('Projet scientifique','Science'),'s-science',[[T('Nature','Type'),show(selText('nature'))+(natureNeedsName()?' — '+show(v('nature_det')):'')],[T('Mots-clés','Keywords'),show(keywords.join(', '))],[T('Comité','Committee'),show(selText('ct'))],['Description',show(v('desc'))],
       [T('Données de santé','Health data'),show(selText('health'))+(v('health')==='yes'?'<br>'+show(v('health_det')):'')],
       [T('Données personnelles (RGPD)','Personal data (GDPR)'),show(selText('rgpd'))+(v('rgpd')==='yes'?'<br>'+show(v('rgpd_det')):'')]])+
@@ -864,7 +999,7 @@ let tm; function save(){clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.set
 $('#form').addEventListener('input',save); $('#form').addEventListener('change',save);
 $('#btnExport').onclick=()=>{const b=new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(v('acronym')||'demande-cciam')+'.json';a.click();};
 $('#fileImport').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(x=>{apply(JSON.parse(x));save();go(0);});e.target.value='';};
-function resetAll(){try{localStorage.removeItem(KEY);}catch{} $('#form').reset(); apply({c_vms:1}); $$('.has-error').forEach(e=>e.classList.remove('has-error')); $$('#stepList li').forEach(l=>l.classList.remove('invalid')); showSubErr([]); saveMsg=null; renderSaveState(); go(0);}
+function resetAll(){try{localStorage.removeItem(KEY);}catch{} $('#form').reset(); apply({c_vms:1}); coOrcid=null; renderCoOrcid(); $$('.has-error').forEach(e=>e.classList.remove('has-error')); $$('#stepList li').forEach(l=>l.classList.remove('invalid')); showSubErr([]); saveMsg=null; renderSaveState(); go(0);}
 $('#btnReset').onclick=()=>{if(confirm(T('Effacer tout le formulaire ?','Erase the whole form?')))resetAll();};
 
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
