@@ -285,16 +285,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
           </select><div class="hint" data-en="If your laboratory is affiliated with one of these programmes, select it.">Si votre laboratoire est rattaché à l'un de ces projets, sélectionnez-le.</div>
           <div class="hint" id="c_prog_auto" style="display:none"></div>
           <div class="err-msg" data-en="Choose a programme, or “None”.">Choisissez un projet, ou « Aucun ».</div></div>
-        <div class="field"><label class="lbl req" for="c_health" data-en="Does the project use health data?">Le projet utilise-t-il des données de santé ?</label>
-          <select id="c_health" data-reqif="C">
-            <option value="" data-en="Choose…">Choisir…</option>
-            <option value="no" data-en="No">Non</option>
-            <option value="yes" data-en="Yes">Oui</option>
-          </select><div class="err-msg" data-en="Please answer.">Veuillez répondre.</div></div>
       </div>
-      <div class="field" id="f-c_health_det" style="display:none"><label class="lbl req" for="c_health_det" data-en="Health data: details">Données de santé : précisions</label>
-        <textarea id="c_health_det" data-max="500" style="min-height:70px" data-ph="nature des données (pseudonymisées, anonymisées…), origine, autorisations obtenues (CNIL, comité d'éthique…)" data-ph-en="type of data (pseudonymised, anonymised…), source, authorisations obtained (CNIL, ethics committee…)"></textarea>
-        <div class="err-msg" data-en="Required when the project uses health data.">Requis si le projet utilise des données de santé.</div></div>
       <div class="field"><label class="lbl" for="c_use" data-en="Intended use of the VM">Usage prévu de la VM</label>
         <textarea id="c_use" data-max="500" style="min-height:70px" data-ph="ex. serveur JupyterHub pour l'équipe, base de données, service web…" data-ph-en="e.g. JupyterHub server for the team, database, web service…"></textarea></div>
     </div>
@@ -380,6 +371,28 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
           <option value="CT10" data-en="CT10 — AI and transversal applications of computing">CT10 — IA et applications transversales du calcul</option>
         </select><div class="err-msg" data-en="Required.">Requis.</div></div>
     </div>
+    <h3 style="margin:22px 0 8px;font-size:1.05rem" data-en="Data">Données</h3>
+    <div class="grid g2">
+      <div class="field"><label class="lbl req" for="health" data-en="Does the project use health data?">Le projet utilise-t-il des données de santé ?</label>
+        <select id="health" required>
+          <option value="" data-en="Choose…">Choisir…</option>
+          <option value="no" data-en="No">Non</option>
+          <option value="yes" data-en="Yes">Oui</option>
+        </select><div class="err-msg" data-en="Please answer.">Veuillez répondre.</div></div>
+      <div class="field"><label class="lbl req" for="rgpd" data-en="Does the project process personal data (GDPR)?">Le projet traite-t-il des données personnelles (RGPD) ?</label>
+        <select id="rgpd" required>
+          <option value="" data-en="Choose…">Choisir…</option>
+          <option value="no" data-en="No">Non</option>
+          <option value="yes" data-en="Yes">Oui</option>
+        </select><div class="hint" data-en="Any data relating to an identified or identifiable person, including pseudonymised data. Fully anonymised data are not personal data.">Toute donnée se rapportant à une personne identifiée ou identifiable, y compris pseudonymisée. Les données entièrement anonymisées n'en font pas partie.</div>
+        <div class="err-msg" data-en="Please answer.">Veuillez répondre.</div></div>
+    </div>
+    <div class="field" id="f-health_det" style="display:none"><label class="lbl req" for="health_det" data-en="Health data: details">Données de santé : précisions</label>
+      <textarea id="health_det" data-max="500" style="min-height:70px" data-ph="nature des données (pseudonymisées, anonymisées…), origine, autorisations obtenues (CNIL, comité d'éthique…)" data-ph-en="type of data (pseudonymised, anonymised…), source, authorisations obtained (CNIL, ethics committee…)"></textarea>
+      <div class="err-msg" data-en="Required when the project uses health data.">Requis si le projet utilise des données de santé.</div></div>
+    <div class="field" id="f-rgpd_det" style="display:none"><label class="lbl req" for="rgpd_det" data-en="Personal data: details">Données personnelles : précisions</label>
+      <textarea id="rgpd_det" data-max="500" style="min-height:70px" data-ph="nature des données, inscription au registre des traitements de l'établissement, contact du ou de la DPO…" data-ph-en="type of data, entry in the institution's record of processing activities, DPO contact…"></textarea>
+      <div class="err-msg" data-en="Required when the project processes personal data.">Requis si le projet traite des données personnelles.</div></div>
   </div>
 
   <!-- PUBLICATIONS -->
@@ -526,10 +539,12 @@ function validate(step,show=true){
     if(!access()) ok=false;
     if(access()==='A'){const e=eqHours('a'); ok=setErr($('#f-a_eq'),!(e>0&&e<=DISCOVERY_MAX),show)&&ok;}
     if(access()==='B') ok=setErr($('#f-b_eq'),!(eqHours('b')>0),show)&&ok;
-    if(access()==='C'&&v('c_health')==='yes'){const d=v('c_health_det'); ok=setErr($('#f-c_health_det'),!d||d.length>500,show)&&ok;}
   }
   if(id==='s-resp'){const okLab=$('#co_lab_out').checked?!!v('co_lab_free'):!!v('co_lab_rnsr'); ok=setErr($('#f-lab'),!okLab,show)&&ok;}
-  if(id==='s-science') ok=setErr($('#f-kw'),keywords.length===0,show)&&ok;
+  if(id==='s-science'){
+    ok=setErr($('#f-kw'),keywords.length===0,show)&&ok;
+    ['health','rgpd'].forEach(k=>{ if(v(k)==='yes'){const d=v(k+'_det'); ok=setErr($('#f-'+k+'_det'),!d||d.length>500,show)&&ok;} });
+  }
   if(id==='s-equipe'){const c=coord(); if(!c.last||!c.mail) ok=false; if(people.some(p=>!p.last.trim()||!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(p.mail))) ok=false;}
   if(id==='s-pub'){const bad=!articles.some(a=>a.doi.trim()); if(show)$('#artErr').style.display=bad?'block':'none'; ok=ok&&!bad;}
   if(show) $$('#stepList li')[step]?.classList.toggle('invalid',!ok);
@@ -573,8 +588,9 @@ function updateProg(){
 }
 ['input','change'].forEach(ev=>{$('#c_prog').addEventListener(ev,updateProg);$('#co_lab_free').addEventListener(ev,updateProg);});
 $('#co_lab_out').addEventListener('change',updateProg);
-function updateHealth(){ $('#f-c_health_det').style.display=$('#c_health').value==='yes'?'block':'none'; }
-['input','change'].forEach(ev=>$('#c_health').addEventListener(ev,updateHealth));
+/* données de santé / RGPD : champ « précisions » affiché si « Oui » */
+function updateHealth(){ ['health','rgpd'].forEach(k=>$('#f-'+k+'_det').style.display=$('#'+k).value==='yes'?'block':'none'); }
+['health','rgpd'].forEach(k=>['input','change'].forEach(ev=>$('#'+k).addEventListener(ev,updateHealth)));
 function deadline(){
   const d=new Date('2027-01-31T23:59:59'), days=Math.ceil((d-new Date())/864e5);
   $('#deadlineB').innerHTML=T(
@@ -762,7 +778,7 @@ function renderReview(){
   const hrs=p=>[[T('Heures CPU','CPU hours'),nf(num(p+'_cpu'))+' h'],[T('Heures GPU','GPU hours'),nf(num(p+'_gpu'))+' h'],[T('Total éq. CPU','Total CPU-h eq.'),`<b>${nf(eqHours(p))} h</b>`]];
   if(A==='A') conf=[...hrs('a'),[T('Début souhaité','Desired start'),v('a_start')||'—'],[T('Objectif','Goal'),show(v('a_goal'))]];
   if(A==='B') conf=[...hrs('b'),[T('Justification','Justification'),show(v('b_just'))]];
-  if(A==='C') conf=[['Image',show(selText('c_image'))],[T('Gabarit','Flavour'),show(selText('c_flavor'))],[T('Nombre de VM','Number of VMs'),v('c_vms')],[T('Durée','Duration'),show(selText('c_dur'))],[T('Projet de rattachement','Affiliated programme'),show(selText('c_prog'))+(labProg()&&v('c_prog')&&v('c_prog')!==labProg()?`<br><span class="missing">${T('⚠ laboratoire rattaché à ','⚠ laboratory affiliated with ')+labProg()}</span>`:'')],[T('Données de santé','Health data'),show(selText('c_health'))+(v('c_health')==='yes'?'<br>'+show(v('c_health_det')):'')],[T('Usage','Use'),esc(v('c_use'))||'—']];
+  if(A==='C') conf=[['Image',show(selText('c_image'))],[T('Gabarit','Flavour'),show(selText('c_flavor'))],[T('Nombre de VM','Number of VMs'),v('c_vms')],[T('Durée','Duration'),show(selText('c_dur'))],[T('Projet de rattachement','Affiliated programme'),show(selText('c_prog'))+(labProg()&&v('c_prog')&&v('c_prog')!==labProg()?`<br><span class="missing">${T('⚠ laboratoire rattaché à ','⚠ laboratory affiliated with ')+labProg()}</span>`:'')],[T('Usage','Use'),esc(v('c_use'))||'—']];
   const tiers=$$('input[name=tier]:checked').map(c=>c.value==='meso'?T('Autre mésocentre','Other mésocentre'):c.value).join(', ');
   const sec=(t,id,rows)=>`<section><h3>${t}<button type="button" class="btn sm ghost" onclick="goId('${id}')">${T('Modifier','Edit')}</button></h3><dl>${rows.map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl></section>`;
   $('#reviewBox').innerHTML=
@@ -770,7 +786,9 @@ function renderReview(){
     sec(A?T(...ACCESS[A]):T('Type d\'accès','Access type'),'s-config',conf)+
     sec(T('Responsable','Coordinator'),'s-resp',[[T('Nom','Name'),show((v('co_first')+' '+v('co_last')).trim())],[T('Fonction','Position'),show(selText('co_pos'))],[T('Laboratoire','Lab'),labReview()],[T('Courriel','E-mail'),show(v('co_mail'))]])+
     sec(T('Équipe','Team'),'s-equipe',[[T('Personnes','People'),[esc(`${coord().first} ${coord().last} — ${T('Responsable','Coordinator')} — ${coord().mail}`),...people.map(p=>esc(`${p.first} ${p.last} — ${T(...STATUTS[p.pos]||['',''])} — ${p.mail}`))].join('\n')]])+
-    sec(T('Projet scientifique','Science'),'s-science',[[T('Mots-clés','Keywords'),show(keywords.join(', '))],[T('Comité','Committee'),show(selText('ct'))],['Description',show(v('desc'))]])+
+    sec(T('Projet scientifique','Science'),'s-science',[[T('Mots-clés','Keywords'),show(keywords.join(', '))],[T('Comité','Committee'),show(selText('ct'))],['Description',show(v('desc'))],
+      [T('Données de santé','Health data'),show(selText('health'))+(v('health')==='yes'?'<br>'+show(v('health_det')):'')],
+      [T('Données personnelles (RGPD)','Personal data (GDPR)'),show(selText('rgpd'))+(v('rgpd')==='yes'?'<br>'+show(v('rgpd_det')):'')]])+
     sec('Publications','s-pub',[['Articles',articles.filter(a=>a.doi).map(a=>esc(a.doi)).join('\n')||show('')]])+
     sec(T('Méthodes','Methods'),'s-methodes',[[T('Logiciels','Software'),esc(software.join(', '))||'—'],[T('Méthodes','Methods'),show(v('methods'))],[T('Autres ressources','Other resources'),esc([tiers,v('other')].filter(Boolean).join(' — '))||'—']]);
   const sub=$('#subErr'); if(sub.dataset.bad) showSubErr(JSON.parse(sub.dataset.bad));

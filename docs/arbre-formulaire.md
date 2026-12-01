@@ -32,9 +32,6 @@ Demande de ressources CCIAM
 │         ├─ Projet de rattachement ★ ── Aucun │ 4D-omics │ Mesosud Santé │ Massilia
 │         │     └─ présélectionné si labo = INT ou Institut Laënnec → 4D-omics
 │         │        (avertissement si le choix diffère)
-│         ├─ Données de santé ? ★
-│         │     ├─ Non
-│         │     └─ Oui ──► Précisions ★ (nature, origine, autorisations ; 500 car.)
 │         └─ Usage prévu (500 car.)
 │
 ├─ 3. Responsable
@@ -50,7 +47,14 @@ Demande de ressources CCIAM
 ├─ 5. Projet scientifique
 │    ├─ Description ★ (1 500 car.)
 │    ├─ Mots-clés ★ (au moins 1)
-│    └─ Comité thématique GENCI ★ ── CT1 … CT10
+│    ├─ Comité thématique GENCI ★ ── CT1 … CT10
+│    └─ Données  (pour tous les types d'accès)
+│         ├─ Données de santé ? ★
+│         │     ├─ Non
+│         │     └─ Oui ──► Précisions ★ (nature, origine, autorisations ; 500 car.)
+│         └─ Données personnelles (RGPD) ? ★
+│               ├─ Non  (données entièrement anonymisées incluses)
+│               └─ Oui ──► Précisions ★ (nature, registre des traitements, DPO ; 500 car.)
 │
 ├─ 6. Publications ── 1 à 5 DOI, au moins 1 ★ (vérifiés via Crossref / doi.org)
 │
