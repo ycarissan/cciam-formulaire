@@ -19,7 +19,7 @@ Demande de ressources CCIAM
 │    ├─ Laboratoire ★
 │    │     ├─ Recherche dans le RNSR (sigle, nom, n° d'unité, ville)
 │    │     └─ ☐ « non référencée » ──► nom saisi librement ★
-│    └─ ☐ Poste permanent en France ★
+│    └─ ☐ Poste permanent à AMU ou dans un établissement partenaire ★
 │
 ├─ 3. Équipe ── personnes impliquées (nom ★ + courriel valide ★ pour chacune)
 │
