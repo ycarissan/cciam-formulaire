@@ -14,7 +14,7 @@ Demande de ressources CCIAM
 │    └─ Titre ★ (200 car.)
 │
 ├─ 2. Responsable
-│    ├─ ORCID (facultatif) ──► « Remplir depuis ORCID » (API publique)
+│    ├─ ORCID (facultatif, clé de contrôle vérifiée) ──► « Remplir depuis ORCID » (API publique)
 │    │     remplit nom/prénom (et courriel s'il est public), propose la fonction
 │    │     et le laboratoire RNSR ; ne remplace jamais un champ déjà rempli
 │    ├─ Prénom ★, Nom ★, Courriel ★, Téléphone
@@ -24,8 +24,11 @@ Demande de ressources CCIAM
 │    │     └─ ☐ « non référencée » ──► nom saisi librement ★
 │    └─ ☐ Poste permanent à AMU ou dans un établissement partenaire ★
 │
-├─ 3. Équipe ── personnes impliquées (nom ★ + courriel valide ★ pour chacune)
-│    └─ ORCID par personne (facultatif) ──► remplit nom/prénom, propose le statut
+├─ 3. Équipe
+│    ├─ Responsable (inclus d'office, modifiable à l'étape 2)
+│    └─ Personnes ajoutées ── nom ★ + courriel valide ★ pour chacune
+│         ├─ Statut ── Permanent·e │ Post-doctorant·e │ Doctorant·e │ Stagiaire M1/M2 │ Ingénieur·e CDD │ Collaborateur·rice externe
+│         └─ ORCID (facultatif) ──► remplit nom/prénom (et courriel s'il est public), propose le statut
 │
 ├─ 4. Projet scientifique
 │    ├─ Nature du projet ★
@@ -71,12 +74,13 @@ Demande de ressources CCIAM
 │    └─ Brevet ──► n° de publication (format contrôlé, liens Espacenet / Google Patents)
 │
 ├─ 8. Méthodes et autres ressources
-│    ├─ Logiciels
-│    ├─ Bibliothèques ── MPI │ OpenMP │ BLAS / LAPACK │ MKL │ FFTW │ HDF5 │ … + autres avec versions
+│    ├─ Logiciels ── ORCA 6 │ Gaussian 16 │ VASP │ CP2K │ Quantum ESPRESSO │ GROMACS │ LAMMPS │ VeloxChem │ PyTorch │ OpenFOAM
+│    ├─ Bibliothèques ── MPI │ OpenMP │ BLAS / LAPACK │ Intel MKL │ ScaLAPACK │ FFTW │ HDF5 │ NetCDF │ PETSc │ CUDA │ cuDNN │ Boost │ Eigen │ NumPy / SciPy
+│    │     └─ autres bibliothèques, avec leurs versions (300 car.)
 │    ├─ Méthodes numériques ★ (500 car.)
-│    └─ Autres ressources ── ☐ GENCI ☐ EuroHPC ☐ Autre mésocentre + précisions
+│    └─ Autres ressources ── ☐ GENCI ☐ EuroHPC ☐ Autre mésocentre + précisions (500 car.)
 │
-└─ 9. Récapitulatif ── ☐ Charte acceptée ★ ──► Envoi (réf. CCIAM-AAAA-{A|B|C}nnnn)
+└─ 9. Récapitulatif ── ☐ Charte acceptée et engagement à citer le mésocentre ★ ──► Envoi (réf. CCIAM-AAAA-{A|B|C}nnnn)
 ```
 
 ## Où modifier
@@ -84,3 +88,5 @@ Demande de ressources CCIAM
 - Laboratoires rattachés à un projet (4D-omics, Mesosud Santé, Massilia) :
   table `PROG_LABS` dans `index.html`.
 - Annuaire RNSR : `python3 scripts/maj_rnsr.py` régénère `rnsr-data.js`.
+- Logiciels et bibliothèques proposés : listes `SW` et `LIBS` dans `index.html`.
+- Numéro de version du titre : mis à jour par le hook `.githooks/pre-commit`.
