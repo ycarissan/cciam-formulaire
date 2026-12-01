@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre des choix — formulaire CCIAM</title>
+<!--
+  Rendu de arbre-formulaire.md : la page lit le fichier Markdown à l'ouverture.
+  Seul le .md est à modifier. Ouvrir via un serveur (GitHub Pages ou
+  `python3 -m http.server`), le navigateur bloquant fetch() en file://.
+-->
+<style>
+:root{
+  --bg:#f4f6f9; --card:#fff; --ink:#1b2430; --muted:#5d6b7c; --line:#dde3ea;
+  --brand:#0b5fa5; --brand-2:#e8f1fa; --ok:#1f8a4c; --ok-2:#e7f5ed; --warn:#b26a00; --warn-2:#fdf3e3;
+  --err:#c0392b; --radius:12px; --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--brand);color:#fff;padding:22px 24px}
+header .in{max-width:980px;margin:0 auto}
+header h1{margin:0;font-size:1.35rem;font-weight:600}
+header p{margin:6px 0 0;opacity:.85;font-size:.95rem}
+header a{color:#fff}
+main{max-width:980px;margin:0 auto;padding:20px 24px 60px}
+.intro{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 20px;margin-bottom:18px}
+.intro p{margin:.3em 0}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;color:var(--muted);align-items:center}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.btns{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 12px;border-radius:8px;font:inherit;font-size:.85rem;cursor:pointer}
+.btn:hover{background:#eef2f6}
+
+/* étapes */
+.steps{list-style:none;margin:0;padding:0;counter-reset:none}
+.step{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin:0 0 12px;border-left:4px solid var(--brand)}
+.step.fork{border-left-color:var(--warn)}
+.step>details>summary,.step>.leaf{padding:12px 16px}
+.step>details>ul{padding:0 16px 12px 16px}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 7px;border-radius:14px;background:var(--brand);color:#fff;font-weight:600;font-size:.85rem;margin-right:10px;flex:none}
+.step.fork .num{background:var(--warn)}
+.step-title{font-weight:600;font-size:1.02rem}
+
+/* arbre */
+details>summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;gap:6px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";flex:none;width:0;height:0;margin:7px 4px 0 0;border-left:5px solid var(--muted);border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+.leaf{display:flex;align-items:flex-start;gap:6px}
+.leaf::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:var(--line);margin:8px 6px 0 2px}
+ul.tree{list-style:none;margin:0;padding-left:18px;border-left:1px dashed var(--line);margin-left:6px}
+.step>details>ul.tree{border-left:none;margin-left:0}
+.step>.leaf::before{display:none}
+ul.tree>li{margin:4px 0}
+.node{flex:1;min-width:0}
+.extra{color:var(--muted);font-size:.86rem;margin-top:2px}
+
+/* contenu des nœuds */
+.req{color:var(--err);font-size:.8em;margin:0 2px;vertical-align:1px}
+.box{display:inline-block;width:.85em;height:.85em;border:1.5px solid var(--muted);border-radius:3px;vertical-align:-1px;margin:0 3px 0 1px}
+.note{color:var(--muted);font-size:.9em}
+.chips{display:inline-flex;flex-wrap:wrap;gap:5px;margin-left:4px;vertical-align:1px}
+.chip{background:var(--brand-2);color:var(--brand);border-radius:999px;padding:1px 9px;font-size:.82rem;white-space:nowrap}
+.opts{color:var(--ink)}
+.arrow{color:var(--warn);font-weight:700;margin:0 3px}
+.cond>.node,.cond .node-head{}
+li.cond>.leaf .node,li.cond>details>summary .node{background:var(--warn-2);border-radius:6px;padding:1px 7px;display:inline-block;flex:0 1 auto}
+.branch{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--ok-2);color:var(--ok);font-weight:700;font-size:.8rem;margin-right:6px;vertical-align:1px}
+.sep{color:var(--muted)}
+.tag{display:inline-block;background:var(--warn-2);color:var(--warn);border-radius:999px;padding:0 8px;font-size:.78rem;margin-left:6px;vertical-align:1px}
+code{background:#eef2f6;border-radius:4px;padding:0 4px;font-size:.88em}
+
+.after{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 20px;margin-top:18px}
+.after h2{font-size:1.05rem;margin:.2em 0 .5em}
+.after ul{margin:0;padding-left:20px}
+.msg{background:var(--warn-2);color:var(--warn);border-radius:var(--radius);padding:14px 18px}
+footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:24px}
+
+@media print{
+  body{background:#fff}
+  header{background:none;color:var(--ink);padding:0 0 8px;border-bottom:2px solid var(--brand)}
+  header a{color:var(--ink)}
+  .toolbar .btns{display:none}
+  .step,.intro,.after{box-shadow:none;border:1px solid var(--line);break-inside:avoid}
+  details>summary::before{display:none}
+}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1 id="title">Arbre des choix du formulaire</h1>
+  <p>Rendu de <a href="arbre-formulaire.md">arbre-formulaire.md</a> · <a href="../index.html">ouvrir le formulaire</a></p>
+</div></header>
+<main>
+  <div id="intro"></div>
+  <div class="toolbar">
+    <div class="legend">
+      <span><span class="req">★</span> obligatoire</span>
+      <span><span class="box"></span> case à cocher</span>
+      <span><span class="chip">option</span> choix proposés</span>
+      <span><span class="arrow">→</span> conséquence / champ conditionnel</span>
+    </div>
+    <div class="btns">
+      <button class="btn" id="openAll" type="button">Tout déplier</button>
+      <button class="btn" id="closeAll" type="button">Tout replier</button>
+      <button class="btn" type="button" onclick="window.print()">Imprimer / PDF</button>
+    </div>
+  </div>
+  <ol class="steps" id="tree"></ol>
+  <div id="after"></div>
+  <footer>Page générée à partir du Markdown : modifier uniquement <code>docs/arbre-formulaire.md</code>.</footer>
+</main>
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+
+/* Markdown minimal pour l'introduction et les sections hors arbre */
+function inline(t){
+  return esc(t)
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,u)=>`<a href="${u}">${a}</a>`)
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+    .replace(/★/g,'<span class="req">★</span>');
+}
+function mdBlocks(lines){
+  let html='', para=[], list=null;
+  const flush=()=>{ if(para.length){html+=`<p>${inline(para.join(' '))}</p>`;para=[];} if(list){html+=`<ul>${list.map(i=>`<li>${inline(i)}</li>`).join('')}</ul>`;list=null;} };
+  for(const l of lines){
+    let m;
+    if(!l.trim()){flush();continue;}
+    if((m=l.match(/^(#{1,6})\s+(.*)/))){flush();const n=Math.min(m[1].length+1,6);html+=`<h${n}>${inline(m[2])}</h${n}>`;continue;}
+    if((m=l.match(/^\s*[-*]\s+(.*)/))){if(para.length){html+=`<p>${inline(para.join(' '))}</p>`;para=[];} (list=list||[]).push(m[1]);continue;}
+    if(list&&/^\s+\S/.test(l)){list[list.length-1]+=' '+l.trim();continue;}
+    para.push(l.trim());
+  }
+  flush(); return html;
+}
+
+/* Arbre en caractères de dessin -> nœuds {text, extra, cond, kids} selon la colonne de ├ / └ */
+function parseTree(lines){
+  const root={text:lines[0].trim(),kids:[],col:-1}, stack=[root]; let last=root;
+  for(const raw of lines.slice(1)){
+    const i=raw.search(/[├└]/);
+    if(i<0){ const t=raw.replace(/│/g,'').trim(); if(t) last.extra=(last.extra?last.extra+' ':'')+t; continue; }
+    const rest=raw.slice(i+1), cond=/^─+►/.test(rest);
+    while(stack.length>1&&stack[stack.length-1].col>=i) stack.pop();
+    const n={text:rest.replace(/^─+►?\s*/,'').trim(),kids:[],col:i,cond};
+    stack[stack.length-1].kids.push(n); stack.push(n); last=n;
+  }
+  return root;
+}
+
+/* Mise en forme d'un libellé : options « ── A │ B », conséquences « ──► », ★, ☐, (notes) */
+function fmt(t){
+  const deco=s=>s
+    .replace(/★/g,'<span class="req" title="obligatoire">★</span>')
+    .replace(/☐/g,'<span class="box"></span>')
+    .replace(/\(([^()]*)\)/g,'<span class="note">($1)</span>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>');
+  let note='';
+  t=t.replace(/\s─{3,}\s+(.*)$/,(m,x)=>{note=x;return '';});
+  const parts=t.split(/\s*──►\s*/);
+  const head=parts.shift();
+  let [label,opts]=head.split(/\s──\s/);
+  let h=deco(esc(label));
+  if(opts!==undefined){
+    const o=opts.split(/\s│\s/);
+    h+=o.length>1?` <span class="chips">${o.map(x=>`<span class="chip">${deco(esc(x.trim()))}</span>`).join('')}</span>`
+                 :` <span class="sep">—</span> <span class="opts">${deco(esc(opts))}</span>`;
+  }
+  for(const p of parts) h+=` <span class="arrow">→</span> ${deco(esc(p))}`;
+  if(note) h+=`<span class="tag">${esc(note)}</span>`;
+  return h;
+}
+function renderNode(n){
+  let label;
+  const b=n.text.match(/^([A-Z])\.\s+(.*)$/);
+  label=b?`<span class="branch">${b[1]}</span>${fmt(b[2])}`:fmt(n.text);
+  const body=`<div class="node">${label}${n.extra?`<div class="extra">${fmt(n.extra)}</div>`:''}</div>`;
+  const cls=n.cond?' class="cond"':'';
+  if(!n.kids.length) return `<li${cls}><div class="leaf">${body}</div></li>`;
+  return `<li${cls}><details open><summary>${body}</summary><ul class="tree">${n.kids.map(renderNode).join('')}</ul></details></li>`;
+}
+function renderStep(n){
+  const m=n.text.match(/^(\d+)\.\s+(.*)$/), num=m?m[1]:'', txt=m?m[2]:n.text;
+  const fork=/embranchement/.test(n.text)||n.kids.some(k=>/^[A-Z]\.\s/.test(k.text));
+  const head=`<span class="num">${esc(num)}</span><div class="node"><span class="step-title">${fmt(txt)}</span>${n.extra?`<div class="extra">${fmt(n.extra)}</div>`:''}</div>`;
+  const inner=n.kids.length
+    ?`<details open><summary>${head}</summary><ul class="tree">${n.kids.map(renderNode).join('')}</ul></details>`
+    :`<div class="leaf" style="padding:12px 16px">${head}</div>`;
+  return `<li class="step${fork?' fork':''}">${inner}</li>`;
+}
+
+async function load(){
+  let md;
+  try{ const r=await fetch('arbre-formulaire.md',{cache:'no-cache'}); if(!r.ok) throw new Error(r.status); md=await r.text(); }
+  catch(e){
+    $('#tree').outerHTML=`<div class="msg">Impossible de lire <code>arbre-formulaire.md</code>. Ouvrez cette page via un serveur web :
+      GitHub Pages, ou <code>python3 -m http.server</code> à la racine du dépôt puis <code>http://localhost:8000/docs/arbre-formulaire.html</code>
+      (le navigateur bloque la lecture des fichiers locaux en <code>file://</code>).</div>`;
+    return;
+  }
+  const L=md.split(/\r?\n/), a=L.findIndex(l=>/^```/.test(l)), b=L.findIndex((l,i)=>i>a&&/^```/.test(l));
+  const before=L.slice(0,a<0?L.length:a), tree=a<0?[]:L.slice(a+1,b), after=b<0?[]:L.slice(b+1);
+  const h1=before.findIndex(l=>/^#\s/.test(l));
+  if(h1>=0){ const t=before[h1].replace(/^#\s+/,''); $('#title').textContent=t; document.title=t; before.splice(h1,1); }
+  const intro=before.filter(l=>!/^★\s*=\s*obligatoire/.test(l.trim()));
+  if(intro.join('').trim()) $('#intro').innerHTML=`<div class="intro">${mdBlocks(intro)}</div>`;
+  if(tree.length){ const root=parseTree(tree); $('#tree').innerHTML=root.kids.map(renderStep).join(''); }
+  if(after.join('').trim()) $('#after').innerHTML=`<div class="after">${mdBlocks(after)}</div>`;
+}
+const setAll=open=>document.querySelectorAll('#tree details').forEach(d=>d.open=open);
+$('#openAll').onclick=()=>setAll(true);
+$('#closeAll').onclick=()=>setAll(false);
+window.addEventListener('beforeprint',()=>setAll(true));
+load();
+</script>
+</body>
+</html>

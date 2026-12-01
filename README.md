@@ -16,7 +16,8 @@ Démo du formulaire de demande de ressources de calcul du CCIAM
 | `rnsr-data.js` | Annuaire des structures de recherche (RNSR), généré |
 | `fr-esr-structures-recherche-publiques-actives.json` | Export brut du MESR, source de `rnsr-data.js` |
 | `scripts/maj_rnsr.py` | Mise à jour de l'annuaire RNSR |
-| `docs/arbre-formulaire.md` | Arbre des choix du formulaire |
+| `docs/arbre-formulaire.md` | Arbre des choix du formulaire (source) |
+| `docs/arbre-formulaire.html` | Rendu mis en forme de l'arbre, lu depuis le `.md` : [voir en ligne](https://ycarissan.github.io/cciam-formulaire/docs/arbre-formulaire.html) |
 
 ## Lancer en local
 
