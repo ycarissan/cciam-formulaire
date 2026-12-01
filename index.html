@@ -172,6 +172,110 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
     </div>
   </div>
 
+  <!-- RESPONSABLE -->
+  <div class="card" id="s-resp" data-title="Responsable" data-title-en="Coordinator">
+    <h2 data-en="Project coordinator">Responsable du projet</h2>
+    <p class="lead" data-en="The coordinator is directly responsible for how the resources are used and must hold a permanent position in France.">Le ou la responsable répond directement de l'utilisation des ressources et doit occuper un poste permanent en France.</p>
+    <div class="grid g3">
+      <div class="field"><label class="lbl req" for="co_first" data-en="First name">Prénom</label><input type="text" id="co_first" required><div class="err-msg" data-en="Required.">Requis.</div></div>
+      <div class="field"><label class="lbl req" for="co_last" data-en="Last name">Nom</label><input type="text" id="co_last" required><div class="err-msg" data-en="Required.">Requis.</div></div>
+      <div class="field"><label class="lbl req" for="co_pos" data-en="Position">Fonction</label>
+        <select id="co_pos" required><option value="" data-en="Choose…">Choisir…</option>
+          <option value="PR" data-en="Full professor">Professeur·e des universités</option>
+          <option value="MCF" data-en="Associate professor">Maître·sse de conférences</option>
+          <option value="DR" data-en="Research director">Directeur·rice de recherche</option>
+          <option value="CR" data-en="Research scientist">Chargé·e de recherche</option>
+          <option value="IR" data-en="Research engineer">Ingénieur·e de recherche</option>
+          <option value="IE" data-en="Engineer">Ingénieur·e d'études</option>
+          <option value="other" data-en="Other permanent position">Autre poste permanent</option>
+        </select><div class="err-msg" data-en="Required.">Requis.</div></div>
+      <div class="field"><label class="lbl req" for="co_mail" data-en="E-mail">Courriel</label><input type="email" id="co_mail" required data-ph="prenom.nom@univ-amu.fr" data-ph-en="first.last@univ-amu.fr"><div class="err-msg" data-en="Valid address required.">Adresse valide requise.</div></div>
+      <div class="field"><label class="lbl" for="co_phone" data-en="Phone">Téléphone</label><input type="tel" id="co_phone" placeholder="+33 4 …"></div>
+    </div>
+    <div class="field" id="f-lab">
+      <label class="lbl req" for="labSearch" data-en="Laboratory / research unit">Laboratoire / structure de recherche</label>
+      <div class="hint" data-en="Search the national directory of research structures (RNSR) by acronym, name, unit number or city. <span id=&quot;rnsrInfo&quot;></span>">Recherchez dans le Répertoire national des structures de recherche (RNSR) par sigle, nom, numéro d'unité ou ville. <span id="rnsrInfo"></span></div>
+      <input type="hidden" id="co_lab_rnsr"><input type="hidden" id="co_lab">
+      <div id="labPicker">
+        <div class="ac-wrap">
+          <input type="text" id="labSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="labList" data-ph="ex. ISM2, UMR 7313, Marseille…" data-ph-en="e.g. ISM2, UMR 7313, Marseille…">
+          <span class="ac-spin" id="labSpin"></span>
+          <ul class="ac-list" id="labList" role="listbox"></ul>
+        </div>
+      </div>
+      <div class="lab-card" id="labCard"></div>
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="co_lab_out"> <span data-en="My structure is not listed in the RNSR (company, foreign institution…)">Ma structure n'est pas référencée dans le RNSR (entreprise, établissement étranger…)</span></label>
+      <div id="labFreeBox" style="display:none;margin-top:8px">
+        <input type="text" id="co_lab_free" data-ph="Nom complet de la structure, ville, pays" data-ph-en="Full name of the structure, city, country">
+      </div>
+      <div class="err-msg" id="labErr" data-en="Select a structure from the list, or tick “not listed” and type its name.">Sélectionnez une structure dans la liste, ou cochez « non référencée » et saisissez son nom.</div>
+    </div>
+    <div class="field"><label class="check"><input type="checkbox" id="co_perm" required> <span data-en="I confirm that the coordinator holds a permanent position in France.">Je confirme que le ou la responsable occupe un poste permanent en France.</span></label><div class="err-msg" data-en="Confirmation required.">Confirmation requise.</div></div>
+  </div>
+
+  <!-- ÉQUIPE -->
+  <div class="card people" id="s-equipe" data-title="Équipe" data-title-en="Team">
+    <h2 data-en="Involved people">Personnes impliquées</h2>
+    <p class="lead" data-en="The coordinator is automatically part of the team. Add the other people who will use the resources: each of them will receive an account.">Le ou la responsable fait automatiquement partie de l'équipe. Ajoutez les autres personnes qui utiliseront les ressources : chacune recevra un compte.</p>
+    <div id="peopleList"></div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="btn" id="addPerson" data-en="+ Add a person">+ Ajouter une personne</button>
+    </div>
+  </div>
+
+  <!-- SCIENCE -->
+  <div class="card" id="s-science" data-title="Projet scientifique" data-title-en="Science">
+    <h2 data-en="Scientific project">Projet scientifique</h2>
+    <p class="lead" data-en="Describe the scientific questions you plan to address with the requested resources.">Décrivez les questions scientifiques que vous comptez traiter avec les ressources demandées.</p>
+    <div class="field"><label class="lbl req" for="desc" data-en="Description of the research project">Description du projet de recherche</label>
+      <div class="hint" data-en="Max 15 lines (~1,500 characters)">15 lignes max (~1 500 caractères)</div>
+      <textarea id="desc" data-max="1500" required style="min-height:200px"></textarea>
+      <div class="err-msg" data-en="Description required (max 1,500 characters).">Description requise (1 500 caractères max).</div></div>
+    <div class="grid g2">
+      <div class="field" id="f-kw"><label class="lbl req" data-en="Scientific fields (keywords)">Domaines scientifiques (mots-clés)</label>
+        <div class="hint" data-en="Press Enter or comma to add each keyword">Validez chaque mot-clé avec Entrée ou une virgule</div>
+        <div class="chips" id="kwBox"><input type="text" id="kwInput" data-ph="ex. aromaticité, DFT…" data-ph-en="e.g. aromaticity, DFT…"></div>
+        <div class="err-msg" data-en="At least one keyword.">Au moins un mot-clé.</div></div>
+      <div class="field"><label class="lbl req" for="ct" data-en="GENCI thematic committee">Comité thématique GENCI</label>
+        <div class="hint"><a href="https://www.genci.fr" target="_blank" rel="noopener" data-en="More information">Plus d'informations</a></div>
+        <select id="ct" required><option value="" data-en="Choose a committee…">Choisir un comité…</option>
+          <option value="CT1" data-en="CT1 — Environmental sciences">CT1 — Environnement</option>
+          <option value="CT2a" data-en="CT2a — Non-reactive flows">CT2a — Écoulements non réactifs</option>
+          <option value="CT2b" data-en="CT2b — Reactive or multiphase flows">CT2b — Écoulements réactifs ou multiphasiques</option>
+          <option value="CT3" data-en="CT3 — Biology and health">CT3 — Biologie et santé</option>
+          <option value="CT4" data-en="CT4 — Astrophysics and geophysics">CT4 — Astrophysique et géophysique</option>
+          <option value="CT5" data-en="CT5 — Theoretical and plasma physics">CT5 — Physique théorique et physique des plasmas</option>
+          <option value="CT6" data-en="CT6 — Computer science, algorithms and mathematics">CT6 — Informatique, algorithmique et mathématiques</option>
+          <option value="CT7" data-en="CT7 — Molecular dynamics applied to biology">CT7 — Dynamique moléculaire appliquée à la biologie</option>
+          <option value="CT8" data-en="CT8 — Quantum chemistry and molecular modelling">CT8 — Chimie quantique et modélisation moléculaire</option>
+          <option value="CT9" data-en="CT9 — Physics, chemistry and material properties">CT9 — Physique, chimie et propriétés des matériaux</option>
+          <option value="CT10" data-en="CT10 — AI and transversal applications of computing">CT10 — IA et applications transversales du calcul</option>
+        </select><div class="err-msg" data-en="Required.">Requis.</div></div>
+    </div>
+    <h3 style="margin:22px 0 8px;font-size:1.05rem" data-en="Data">Données</h3>
+    <div class="grid g2">
+      <div class="field"><label class="lbl req" for="health" data-en="Does the project use health data?">Le projet utilise-t-il des données de santé ?</label>
+        <select id="health" required>
+          <option value="" data-en="Choose…">Choisir…</option>
+          <option value="no" data-en="No">Non</option>
+          <option value="yes" data-en="Yes">Oui</option>
+        </select><div class="err-msg" data-en="Please answer.">Veuillez répondre.</div></div>
+      <div class="field"><label class="lbl req" for="rgpd" data-en="Does the project process personal data (GDPR)?">Le projet traite-t-il des données personnelles (RGPD) ?</label>
+        <select id="rgpd" required>
+          <option value="" data-en="Choose…">Choisir…</option>
+          <option value="no" data-en="No">Non</option>
+          <option value="yes" data-en="Yes">Oui</option>
+        </select><div class="hint" data-en="Any data relating to an identified or identifiable person, including pseudonymised data. Fully anonymised data are not personal data.">Toute donnée se rapportant à une personne identifiée ou identifiable, y compris pseudonymisée. Les données entièrement anonymisées n'en font pas partie.</div>
+        <div class="err-msg" data-en="Please answer.">Veuillez répondre.</div></div>
+    </div>
+    <div class="field" id="f-health_det" style="display:none"><label class="lbl req" for="health_det" data-en="Health data: details">Données de santé : précisions</label>
+      <textarea id="health_det" data-max="500" style="min-height:70px" data-ph="nature des données (pseudonymisées, anonymisées…), origine, autorisations obtenues (CNIL, comité d'éthique…)" data-ph-en="type of data (pseudonymised, anonymised…), source, authorisations obtained (CNIL, ethics committee…)"></textarea>
+      <div class="err-msg" data-en="Required when the project uses health data.">Requis si le projet utilise des données de santé.</div></div>
+    <div class="field" id="f-rgpd_det" style="display:none"><label class="lbl req" for="rgpd_det" data-en="Personal data: details">Données personnelles : précisions</label>
+      <textarea id="rgpd_det" data-max="500" style="min-height:70px" data-ph="nature des données, inscription au registre des traitements de l'établissement, contact du ou de la DPO…" data-ph-en="type of data, entry in the institution's record of processing activities, DPO contact…"></textarea>
+      <div class="err-msg" data-en="Required when the project processes personal data.">Requis si le projet traite des données personnelles.</div></div>
+  </div>
+
   <!-- TYPE D'ACCÈS -->
   <div class="card" id="s-acces" data-title="Type d'accès" data-title-en="Access type">
     <h2 data-en="Access type">Type d'accès</h2>
@@ -289,110 +393,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
       <div class="field"><label class="lbl" for="c_use" data-en="Intended use of the VM">Usage prévu de la VM</label>
         <textarea id="c_use" data-max="500" style="min-height:70px" data-ph="ex. serveur JupyterHub pour l'équipe, base de données, service web…" data-ph-en="e.g. JupyterHub server for the team, database, web service…"></textarea></div>
     </div>
-  </div>
-
-  <!-- RESPONSABLE -->
-  <div class="card" id="s-resp" data-title="Responsable" data-title-en="Coordinator">
-    <h2 data-en="Project coordinator">Responsable du projet</h2>
-    <p class="lead" data-en="The coordinator is directly responsible for how the resources are used and must hold a permanent position in France.">Le ou la responsable répond directement de l'utilisation des ressources et doit occuper un poste permanent en France.</p>
-    <div class="grid g3">
-      <div class="field"><label class="lbl req" for="co_first" data-en="First name">Prénom</label><input type="text" id="co_first" required><div class="err-msg" data-en="Required.">Requis.</div></div>
-      <div class="field"><label class="lbl req" for="co_last" data-en="Last name">Nom</label><input type="text" id="co_last" required><div class="err-msg" data-en="Required.">Requis.</div></div>
-      <div class="field"><label class="lbl req" for="co_pos" data-en="Position">Fonction</label>
-        <select id="co_pos" required><option value="" data-en="Choose…">Choisir…</option>
-          <option value="PR" data-en="Full professor">Professeur·e des universités</option>
-          <option value="MCF" data-en="Associate professor">Maître·sse de conférences</option>
-          <option value="DR" data-en="Research director">Directeur·rice de recherche</option>
-          <option value="CR" data-en="Research scientist">Chargé·e de recherche</option>
-          <option value="IR" data-en="Research engineer">Ingénieur·e de recherche</option>
-          <option value="IE" data-en="Engineer">Ingénieur·e d'études</option>
-          <option value="other" data-en="Other permanent position">Autre poste permanent</option>
-        </select><div class="err-msg" data-en="Required.">Requis.</div></div>
-      <div class="field"><label class="lbl req" for="co_mail" data-en="E-mail">Courriel</label><input type="email" id="co_mail" required data-ph="prenom.nom@univ-amu.fr" data-ph-en="first.last@univ-amu.fr"><div class="err-msg" data-en="Valid address required.">Adresse valide requise.</div></div>
-      <div class="field"><label class="lbl" for="co_phone" data-en="Phone">Téléphone</label><input type="tel" id="co_phone" placeholder="+33 4 …"></div>
-    </div>
-    <div class="field" id="f-lab">
-      <label class="lbl req" for="labSearch" data-en="Laboratory / research unit">Laboratoire / structure de recherche</label>
-      <div class="hint" data-en="Search the national directory of research structures (RNSR) by acronym, name, unit number or city. <span id=&quot;rnsrInfo&quot;></span>">Recherchez dans le Répertoire national des structures de recherche (RNSR) par sigle, nom, numéro d'unité ou ville. <span id="rnsrInfo"></span></div>
-      <input type="hidden" id="co_lab_rnsr"><input type="hidden" id="co_lab">
-      <div id="labPicker">
-        <div class="ac-wrap">
-          <input type="text" id="labSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="labList" data-ph="ex. ISM2, UMR 7313, Marseille…" data-ph-en="e.g. ISM2, UMR 7313, Marseille…">
-          <span class="ac-spin" id="labSpin"></span>
-          <ul class="ac-list" id="labList" role="listbox"></ul>
-        </div>
-      </div>
-      <div class="lab-card" id="labCard"></div>
-      <label class="check" style="margin-top:10px"><input type="checkbox" id="co_lab_out"> <span data-en="My structure is not listed in the RNSR (company, foreign institution…)">Ma structure n'est pas référencée dans le RNSR (entreprise, établissement étranger…)</span></label>
-      <div id="labFreeBox" style="display:none;margin-top:8px">
-        <input type="text" id="co_lab_free" data-ph="Nom complet de la structure, ville, pays" data-ph-en="Full name of the structure, city, country">
-      </div>
-      <div class="err-msg" id="labErr" data-en="Select a structure from the list, or tick “not listed” and type its name.">Sélectionnez une structure dans la liste, ou cochez « non référencée » et saisissez son nom.</div>
-    </div>
-    <div class="field"><label class="check"><input type="checkbox" id="co_perm" required> <span data-en="I confirm that the coordinator holds a permanent position in France.">Je confirme que le ou la responsable occupe un poste permanent en France.</span></label><div class="err-msg" data-en="Confirmation required.">Confirmation requise.</div></div>
-  </div>
-
-  <!-- ÉQUIPE -->
-  <div class="card people" id="s-equipe" data-title="Équipe" data-title-en="Team">
-    <h2 data-en="Involved people">Personnes impliquées</h2>
-    <p class="lead" data-en="The coordinator is automatically part of the team. Add the other people who will use the resources: each of them will receive an account.">Le ou la responsable fait automatiquement partie de l'équipe. Ajoutez les autres personnes qui utiliseront les ressources : chacune recevra un compte.</p>
-    <div id="peopleList"></div>
-    <div style="display:flex;gap:8px">
-      <button type="button" class="btn" id="addPerson" data-en="+ Add a person">+ Ajouter une personne</button>
-    </div>
-  </div>
-
-  <!-- SCIENCE -->
-  <div class="card" id="s-science" data-title="Projet scientifique" data-title-en="Science">
-    <h2 data-en="Scientific project">Projet scientifique</h2>
-    <p class="lead" data-en="Describe the scientific questions you plan to address with the requested resources.">Décrivez les questions scientifiques que vous comptez traiter avec les ressources demandées.</p>
-    <div class="field"><label class="lbl req" for="desc" data-en="Description of the research project">Description du projet de recherche</label>
-      <div class="hint" data-en="Max 15 lines (~1,500 characters)">15 lignes max (~1 500 caractères)</div>
-      <textarea id="desc" data-max="1500" required style="min-height:200px"></textarea>
-      <div class="err-msg" data-en="Description required (max 1,500 characters).">Description requise (1 500 caractères max).</div></div>
-    <div class="grid g2">
-      <div class="field" id="f-kw"><label class="lbl req" data-en="Scientific fields (keywords)">Domaines scientifiques (mots-clés)</label>
-        <div class="hint" data-en="Press Enter or comma to add each keyword">Validez chaque mot-clé avec Entrée ou une virgule</div>
-        <div class="chips" id="kwBox"><input type="text" id="kwInput" data-ph="ex. aromaticité, DFT…" data-ph-en="e.g. aromaticity, DFT…"></div>
-        <div class="err-msg" data-en="At least one keyword.">Au moins un mot-clé.</div></div>
-      <div class="field"><label class="lbl req" for="ct" data-en="GENCI thematic committee">Comité thématique GENCI</label>
-        <div class="hint"><a href="https://www.genci.fr" target="_blank" rel="noopener" data-en="More information">Plus d'informations</a></div>
-        <select id="ct" required><option value="" data-en="Choose a committee…">Choisir un comité…</option>
-          <option value="CT1" data-en="CT1 — Environmental sciences">CT1 — Environnement</option>
-          <option value="CT2a" data-en="CT2a — Non-reactive flows">CT2a — Écoulements non réactifs</option>
-          <option value="CT2b" data-en="CT2b — Reactive or multiphase flows">CT2b — Écoulements réactifs ou multiphasiques</option>
-          <option value="CT3" data-en="CT3 — Biology and health">CT3 — Biologie et santé</option>
-          <option value="CT4" data-en="CT4 — Astrophysics and geophysics">CT4 — Astrophysique et géophysique</option>
-          <option value="CT5" data-en="CT5 — Theoretical and plasma physics">CT5 — Physique théorique et physique des plasmas</option>
-          <option value="CT6" data-en="CT6 — Computer science, algorithms and mathematics">CT6 — Informatique, algorithmique et mathématiques</option>
-          <option value="CT7" data-en="CT7 — Molecular dynamics applied to biology">CT7 — Dynamique moléculaire appliquée à la biologie</option>
-          <option value="CT8" data-en="CT8 — Quantum chemistry and molecular modelling">CT8 — Chimie quantique et modélisation moléculaire</option>
-          <option value="CT9" data-en="CT9 — Physics, chemistry and material properties">CT9 — Physique, chimie et propriétés des matériaux</option>
-          <option value="CT10" data-en="CT10 — AI and transversal applications of computing">CT10 — IA et applications transversales du calcul</option>
-        </select><div class="err-msg" data-en="Required.">Requis.</div></div>
-    </div>
-    <h3 style="margin:22px 0 8px;font-size:1.05rem" data-en="Data">Données</h3>
-    <div class="grid g2">
-      <div class="field"><label class="lbl req" for="health" data-en="Does the project use health data?">Le projet utilise-t-il des données de santé ?</label>
-        <select id="health" required>
-          <option value="" data-en="Choose…">Choisir…</option>
-          <option value="no" data-en="No">Non</option>
-          <option value="yes" data-en="Yes">Oui</option>
-        </select><div class="err-msg" data-en="Please answer.">Veuillez répondre.</div></div>
-      <div class="field"><label class="lbl req" for="rgpd" data-en="Does the project process personal data (GDPR)?">Le projet traite-t-il des données personnelles (RGPD) ?</label>
-        <select id="rgpd" required>
-          <option value="" data-en="Choose…">Choisir…</option>
-          <option value="no" data-en="No">Non</option>
-          <option value="yes" data-en="Yes">Oui</option>
-        </select><div class="hint" data-en="Any data relating to an identified or identifiable person, including pseudonymised data. Fully anonymised data are not personal data.">Toute donnée se rapportant à une personne identifiée ou identifiable, y compris pseudonymisée. Les données entièrement anonymisées n'en font pas partie.</div>
-        <div class="err-msg" data-en="Please answer.">Veuillez répondre.</div></div>
-    </div>
-    <div class="field" id="f-health_det" style="display:none"><label class="lbl req" for="health_det" data-en="Health data: details">Données de santé : précisions</label>
-      <textarea id="health_det" data-max="500" style="min-height:70px" data-ph="nature des données (pseudonymisées, anonymisées…), origine, autorisations obtenues (CNIL, comité d'éthique…)" data-ph-en="type of data (pseudonymised, anonymised…), source, authorisations obtained (CNIL, ethics committee…)"></textarea>
-      <div class="err-msg" data-en="Required when the project uses health data.">Requis si le projet utilise des données de santé.</div></div>
-    <div class="field" id="f-rgpd_det" style="display:none"><label class="lbl req" for="rgpd_det" data-en="Personal data: details">Données personnelles : précisions</label>
-      <textarea id="rgpd_det" data-max="500" style="min-height:70px" data-ph="nature des données, inscription au registre des traitements de l'établissement, contact du ou de la DPO…" data-ph-en="type of data, entry in the institution's record of processing activities, DPO contact…"></textarea>
-      <div class="err-msg" data-en="Required when the project processes personal data.">Requis si le projet traite des données personnelles.</div></div>
   </div>
 
   <!-- PUBLICATIONS -->
@@ -783,12 +783,12 @@ function renderReview(){
   const sec=(t,id,rows)=>`<section><h3>${t}<button type="button" class="btn sm ghost" onclick="goId('${id}')">${T('Modifier','Edit')}</button></h3><dl>${rows.map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl></section>`;
   $('#reviewBox').innerHTML=
     sec(T('Projet','Project'),'s-projet',[[T('Acronyme','Acronym'),show(v('acronym'))],[T('Titre','Title'),show(v('title'))]])+
-    sec(A?T(...ACCESS[A]):T('Type d\'accès','Access type'),'s-config',conf)+
     sec(T('Responsable','Coordinator'),'s-resp',[[T('Nom','Name'),show((v('co_first')+' '+v('co_last')).trim())],[T('Fonction','Position'),show(selText('co_pos'))],[T('Laboratoire','Lab'),labReview()],[T('Courriel','E-mail'),show(v('co_mail'))]])+
     sec(T('Équipe','Team'),'s-equipe',[[T('Personnes','People'),[esc(`${coord().first} ${coord().last} — ${T('Responsable','Coordinator')} — ${coord().mail}`),...people.map(p=>esc(`${p.first} ${p.last} — ${T(...STATUTS[p.pos]||['',''])} — ${p.mail}`))].join('\n')]])+
     sec(T('Projet scientifique','Science'),'s-science',[[T('Mots-clés','Keywords'),show(keywords.join(', '))],[T('Comité','Committee'),show(selText('ct'))],['Description',show(v('desc'))],
       [T('Données de santé','Health data'),show(selText('health'))+(v('health')==='yes'?'<br>'+show(v('health_det')):'')],
       [T('Données personnelles (RGPD)','Personal data (GDPR)'),show(selText('rgpd'))+(v('rgpd')==='yes'?'<br>'+show(v('rgpd_det')):'')]])+
+    sec(A?T(...ACCESS[A]):T('Type d\'accès','Access type'),'s-config',conf)+
     sec('Publications','s-pub',[['Articles',articles.filter(a=>a.doi).map(a=>esc(a.doi)).join('\n')||show('')]])+
     sec(T('Méthodes','Methods'),'s-methodes',[[T('Logiciels','Software'),esc(software.join(', '))||'—'],[T('Méthodes','Methods'),show(v('methods'))],[T('Autres ressources','Other resources'),esc([tiers,v('other')].filter(Boolean).join(' — '))||'—']]);
   const sub=$('#subErr'); if(sub.dataset.bad) showSubErr(JSON.parse(sub.dataset.bad));

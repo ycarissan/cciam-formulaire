@@ -13,7 +13,29 @@ Demande de ressources CCIAM
 │    ├─ Acronyme ★ (20 car.)
 │    └─ Titre ★ (200 car.)
 │
-├─ 2. Type d'accès ★ ─────────────────────────── seul vrai embranchement
+├─ 2. Responsable
+│    ├─ Prénom ★, Nom ★, Courriel ★, Téléphone
+│    ├─ Fonction ★ ── PR │ MCF │ DR │ CR │ IR │ IE │ Autre poste permanent
+│    ├─ Laboratoire ★
+│    │     ├─ Recherche dans le RNSR (sigle, nom, n° d'unité, ville)
+│    │     └─ ☐ « non référencée » ──► nom saisi librement ★
+│    └─ ☐ Poste permanent en France ★
+│
+├─ 3. Équipe ── personnes impliquées (nom ★ + courriel valide ★ pour chacune)
+│
+├─ 4. Projet scientifique
+│    ├─ Description ★ (1 500 car.)
+│    ├─ Mots-clés ★ (au moins 1)
+│    ├─ Comité thématique GENCI ★ ── CT1 … CT10
+│    └─ Données  (pour tous les types d'accès)
+│         ├─ Données de santé ? ★
+│         │     ├─ Non
+│         │     └─ Oui ──► Précisions ★ (nature, origine, autorisations ; 500 car.)
+│         └─ Données personnelles (RGPD) ? ★
+│               ├─ Non  (données entièrement anonymisées incluses)
+│               └─ Oui ──► Précisions ★ (nature, registre des traitements, DPO ; 500 car.)
+│
+├─ 5. Type d'accès ★ ──► 6. Configuration ───── seul vrai embranchement
 │    │
 │    ├─ A. Accès découverte  (≤ 5 000 h éq. CPU, 6 mois, non renouvelable)
 │    │    ├─ Heures CPU / Heures GPU   (1 h GPU = 120 h CPU ; total ★ > 0 et ≤ 5 000)
@@ -30,40 +52,18 @@ Demande de ressources CCIAM
 │         ├─ Nombre de VM ★ (1 à 20)
 │         ├─ Durée ★ ── 1 │ 3 │ 6 │ 12 mois
 │         ├─ Projet de rattachement ★ ── Aucun │ 4D-omics │ Mesosud Santé │ Massilia
-│         │     └─ présélectionné si labo = INT ou Institut Laënnec → 4D-omics
+│         │     └─ présélectionné si le labo (étape 2) = INT ou Institut Laënnec → 4D-omics
 │         │        (avertissement si le choix diffère)
 │         └─ Usage prévu (500 car.)
 │
-├─ 3. Responsable
-│    ├─ Prénom ★, Nom ★, Courriel ★, Téléphone
-│    ├─ Fonction ★ ── PR │ MCF │ DR │ CR │ IR │ IE │ Autre poste permanent
-│    ├─ Laboratoire ★
-│    │     ├─ Recherche dans le RNSR (sigle, nom, n° d'unité, ville)
-│    │     └─ ☐ « non référencée » ──► nom saisi librement ★
-│    └─ ☐ Poste permanent en France ★
+├─ 7. Publications ── 1 à 5 DOI, au moins 1 ★ (vérifiés via Crossref / doi.org)
 │
-├─ 4. Équipe ── personnes impliquées (nom ★ + courriel valide ★ pour chacune)
-│
-├─ 5. Projet scientifique
-│    ├─ Description ★ (1 500 car.)
-│    ├─ Mots-clés ★ (au moins 1)
-│    ├─ Comité thématique GENCI ★ ── CT1 … CT10
-│    └─ Données  (pour tous les types d'accès)
-│         ├─ Données de santé ? ★
-│         │     ├─ Non
-│         │     └─ Oui ──► Précisions ★ (nature, origine, autorisations ; 500 car.)
-│         └─ Données personnelles (RGPD) ? ★
-│               ├─ Non  (données entièrement anonymisées incluses)
-│               └─ Oui ──► Précisions ★ (nature, registre des traitements, DPO ; 500 car.)
-│
-├─ 6. Publications ── 1 à 5 DOI, au moins 1 ★ (vérifiés via Crossref / doi.org)
-│
-├─ 7. Méthodes et autres ressources
+├─ 8. Méthodes et autres ressources
 │    ├─ Logiciels
 │    ├─ Méthodes numériques ★ (500 car.)
 │    └─ Autres ressources ── ☐ GENCI ☐ EuroHPC ☐ Autre mésocentre + précisions
 │
-└─ 8. Récapitulatif ── ☐ Charte acceptée ★ ──► Envoi (réf. CCIAM-AAAA-{A|B|C}nnnn)
+└─ 9. Récapitulatif ── ☐ Charte acceptée ★ ──► Envoi (réf. CCIAM-AAAA-{A|B|C}nnnn)
 ```
 
 ## Où modifier
