@@ -1,0 +1,18 @@
+#!/bin/sh
+# Met à jour le numéro de version (v.AAAAMMJJHHMMSS) affiché dans le titre
+# de index.html quand un commit modifie la page ou l'annuaire RNSR.
+# Activation (une fois par clone) : git config core.hooksPath .githooks
+
+set -e
+git diff --cached --name-only | grep -qxE 'index\.html|rnsr-data\.js' || exit 0
+
+if ! git diff --quiet -- index.html; then
+    echo "pre-commit : index.html a des modifications non indexées ;" >&2
+    echo "             version non mise à jour (indexez tout le fichier ou committez avec --no-verify)." >&2
+    exit 0
+fi
+
+v="v.$(date +%Y%m%d%H%M%S)"
+sed -i -E "s/(<span class=\"version\"[^>]*>)v\.[0-9]{14}(<\/span>)/\1$v\2/" index.html
+git add index.html
+echo "pre-commit : version $v"

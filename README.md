@@ -37,6 +37,16 @@ Données : structures de recherche publiques actives,
 [data.enseignementsup-recherche.gouv.fr](https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-structures-recherche-publiques-actives/),
 Licence Ouverte 2.0.
 
+## Numéro de version
+
+Le titre de la page affiche une version `v.AAAAMMJJHHMMSS`. Un hook git la
+met à jour à chaque commit qui modifie `index.html` ou `rnsr-data.js`.
+À activer une fois par clone :
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Publication
 
 La démo est publiée par GitHub Pages depuis la branche `main` :
