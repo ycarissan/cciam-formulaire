@@ -235,6 +235,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
         <option value="service" data-en="Service provision">Prestation de service</option>
         <option value="platform" data-en="Service to an AMU platform">Service à une plateforme AMU</option>
       </select><div class="err-msg" data-en="Required.">Requis.</div></div>
+    <div class="field" id="f-nature_det" style="display:none"><label class="lbl req" for="nature_det">
+        <span data-for-nature="collab" data-en="Name of the socio-economic partner">Nom du partenaire socio-économique</span>
+        <span data-for-nature="service" data-en="Beneficiary of the service">Bénéficiaire de la prestation</span>
+        <span data-for-nature="platform" data-en="Name of the AMU platform">Nom de la plateforme AMU</span></label>
+      <input type="text" id="nature_det" maxlength="200">
+      <div class="err-msg" data-en="Required.">Requis.</div></div>
     <div class="field"><label class="lbl req" for="desc" data-en="Description of the research project">Description du projet de recherche</label>
       <div class="hint" data-en="Max 15 lines (~1,500 characters)">15 lignes max (~1 500 caractères)</div>
       <textarea id="desc" data-max="1500" required style="min-height:200px"></textarea>
@@ -551,6 +557,7 @@ function validate(step,show=true){
   if(id==='s-resp'){const okLab=$('#co_lab_out').checked?!!v('co_lab_free'):!!v('co_lab_rnsr'); ok=setErr($('#f-lab'),!okLab,show)&&ok;}
   if(id==='s-science'){
     ok=setErr($('#f-kw'),keywords.length===0,show)&&ok;
+    if(natureNeedsName()) ok=setErr($('#f-nature_det'),!v('nature_det'),show)&&ok;
     ['health','rgpd'].forEach(k=>{ if(v(k)==='yes'){const d=v(k+'_det'); ok=setErr($('#f-'+k+'_det'),!d||d.length>500,show)&&ok;} });
   }
   if(id==='s-equipe'){const c=coord(); if(!c.last||!c.mail) ok=false; if(people.some(p=>!p.last.trim()||!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(p.mail))) ok=false;}
@@ -599,6 +606,14 @@ $('#co_lab_out').addEventListener('change',updateProg);
 /* données de santé / RGPD : champ « précisions » affiché si « Oui » */
 function updateHealth(){ ['health','rgpd'].forEach(k=>$('#f-'+k+'_det').style.display=$('#'+k).value==='yes'?'block':'none'); }
 ['health','rgpd'].forEach(k=>['input','change'].forEach(ev=>$('#'+k).addEventListener(ev,updateHealth)));
+/* nature du projet : nom du partenaire, du bénéficiaire ou de la plateforme (hors recherche académique) */
+const natureNeedsName=()=>['collab','service','platform'].includes($('#nature').value);
+function updateNature(){
+  const n=$('#nature').value;
+  $('#f-nature_det').style.display=natureNeedsName()?'block':'none';
+  $$('[data-for-nature]').forEach(s=>s.style.display=s.dataset.forNature===n?'':'none');
+}
+['input','change'].forEach(ev=>$('#nature').addEventListener(ev,updateNature));
 function deadline(){
   const d=new Date('2027-01-31T23:59:59'), days=Math.ceil((d-new Date())/864e5);
   $('#deadlineB').innerHTML=T(
@@ -793,7 +808,7 @@ function renderReview(){
     sec(T('Projet','Project'),'s-projet',[[T('Acronyme','Acronym'),show(v('acronym'))],[T('Titre','Title'),show(v('title'))]])+
     sec(T('Responsable','Coordinator'),'s-resp',[[T('Nom','Name'),show((v('co_first')+' '+v('co_last')).trim())],[T('Fonction','Position'),show(selText('co_pos'))],[T('Laboratoire','Lab'),labReview()],[T('Courriel','E-mail'),show(v('co_mail'))]])+
     sec(T('Équipe','Team'),'s-equipe',[[T('Personnes','People'),[esc(`${coord().first} ${coord().last} — ${T('Responsable','Coordinator')} — ${coord().mail}`),...people.map(p=>esc(`${p.first} ${p.last} — ${T(...STATUTS[p.pos]||['',''])} — ${p.mail}`))].join('\n')]])+
-    sec(T('Projet scientifique','Science'),'s-science',[[T('Nature','Type'),show(selText('nature'))],[T('Mots-clés','Keywords'),show(keywords.join(', '))],[T('Comité','Committee'),show(selText('ct'))],['Description',show(v('desc'))],
+    sec(T('Projet scientifique','Science'),'s-science',[[T('Nature','Type'),show(selText('nature'))+(natureNeedsName()?' — '+show(v('nature_det')):'')],[T('Mots-clés','Keywords'),show(keywords.join(', '))],[T('Comité','Committee'),show(selText('ct'))],['Description',show(v('desc'))],
       [T('Données de santé','Health data'),show(selText('health'))+(v('health')==='yes'?'<br>'+show(v('health_det')):'')],
       [T('Données personnelles (RGPD)','Personal data (GDPR)'),show(selText('rgpd'))+(v('rgpd')==='yes'?'<br>'+show(v('rgpd_det')):'')]])+
     sec(A?T(...ACCESS[A]):T('Type d\'accès','Access type'),'s-config',conf)+
@@ -837,7 +852,7 @@ function apply(d){
   Object.entries(d).forEach(([k,x])=>{const el=document.getElementById(k);if(el&&'value' in el&&el.type!=='file'){el.type==='checkbox'?el.checked=!!x:el.value=x??'';el.dispatchEvent(new Event('input'));}});
   $$('input[name=access]').forEach(r=>r.checked=r.value===d.access);
   $$('input[name=tier]').forEach(c=>c.checked=(d.tiers||[]).includes(c.value));
-  updateAccess();updateHealth();updateEquiv();renderLab();updateProg();renderKw();renderPeople();renderArts();renderSw();
+  updateAccess();updateHealth();updateNature();updateEquiv();renderLab();updateProg();renderKw();renderPeople();renderArts();renderSw();
 }
 function renderSaveState(){
   $('#saveState').textContent=!saveMsg?T('Brouillon non enregistré','Draft not saved yet')
