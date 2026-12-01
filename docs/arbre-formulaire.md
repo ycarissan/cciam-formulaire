@@ -56,7 +56,7 @@ Demande de ressources CCIAM
 │    │    ├─ Heures CPU / Heures GPU   (total ★ > 0)
 │    │    └─ Justification du volume ★ (500 car.)
 │    │
-│    └─ C. Machines virtuelles
+│    └─ C. Machines virtuelles (à modifier)
 │         ├─ Image ★ ── Ubuntu 24.04 │ Rocky 9 │ Ubuntu + CUDA 12 │ JupyterHub │ RStudio Server
 │         ├─ Gabarit ★ ── Petit │ Moyen │ Grand │ GPU
 │         ├─ Nombre de VM ★ (1 à 20)

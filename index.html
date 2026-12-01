@@ -143,7 +143,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 <body>
 <header>
   <div>
-    <h1><span data-en="CCIAM — Computing resource request">CCIAM — Demande de ressources de calcul</span> <span class="version" title="Version">v.20261201133836</span></h1>
+    <h1><span data-en="CCIAM — Computing resource request">CCIAM — Demande de ressources de calcul</span> <span class="version" title="Version">v.20261201134748</span></h1>
     <small data-en="Centre de Calcul Intensif d'Aix-Marseille · demo form">Centre de Calcul Intensif d'Aix-Marseille · formulaire de démonstration</small>
   </div>
   <div class="hdr-right">
@@ -326,7 +326,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
           <ul><li data-en="Annual session">Session annuelle</li><li data-en="Justification of the requested volume">Justification du volume demandé</li></ul></label>
         <label class="tile"><input type="radio" name="access" value="C">
           <span class="ico">☁️</span>
-          <span class="t" data-en="Virtual machines">Machines virtuelles</span>
+          <span class="t" data-en="Virtual machines (to be revised)">Machines virtuelles (à modifier)</span>
           <span class="badge">Cloud</span>
           <p data-en="To host a service or a dedicated environment: one or more VMs from our image catalogue.">Pour héberger un service ou un environnement dédié : une ou plusieurs VM à partir de notre catalogue d'images.</p>
           <ul><li data-en="Administrator access on the VM">Accès administrateur sur la VM</li><li data-en="Duration of your choice">Durée à choisir</li></ul></label>
@@ -489,7 +489,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 /* ================= paramètres ================= */
 const GPU_TO_CPU=120;         // 1 h GPU = 120 h CPU (équivalence de facturation)
 const DISCOVERY_MAX=5000;     // plafond accès découverte, en h éq. CPU
-const ACCESS={A:['Accès découverte','Discovery access'],B:['Accès production','Production access'],C:['Machines virtuelles','Virtual machines']};
+const ACCESS={A:['Accès découverte','Discovery access'],B:['Accès production','Production access'],C:['Machines virtuelles (à modifier)','Virtual machines (to be revised)']};
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const cards=$$('.card'), STEPS=cards.length-1;
