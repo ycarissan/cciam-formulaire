@@ -441,6 +441,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
     <div class="field"><label class="lbl" data-en="Software you need">Logiciels nécessaires</label>
       <div class="hint" data-en="Select common codes, or describe your own below">Sélectionnez les codes courants, ou décrivez les vôtres ci-dessous</div>
       <div class="chips" id="swBox" style="border:none;padding:0"></div></div>
+    <div class="field"><label class="lbl" for="libs_other" data-en="Libraries you need">Bibliothèques nécessaires</label>
+      <div class="hint" data-en="Select common libraries, and list the others with their versions">Sélectionnez les bibliothèques courantes, et indiquez les autres avec leurs versions</div>
+      <div class="chips" id="libBox" style="border:none;padding:0;margin-bottom:8px"></div>
+      <input type="text" id="libs_other" maxlength="300" data-ph="ex. libxc 6.2, ELPA 2024.03, scikit-learn 1.5…" data-ph-en="e.g. libxc 6.2, ELPA 2024.03, scikit-learn 1.5…"></div>
     <div class="field"><label class="lbl req" for="methods" data-en="Numerical methods and algorithms">Méthodes numériques et algorithmes</label>
       <div class="hint" data-en="Methods you plan to use, improve or develop; codes (Fortran, C…), packages and libraries with versions. Max 5 lines.">Méthodes utilisées, améliorées ou développées ; codes (Fortran, C…), paquets et bibliothèques avec leurs versions. 5 lignes max.</div>
       <textarea id="methods" data-max="500" required></textarea>
@@ -493,6 +497,8 @@ const idx=id=>cards.findIndex(c=>c.id===id);
 let lang='fr', cur=0, keywords=[], people=[], articles=[{doi:'',ref:'',status:''}], software=[], saveMsg=null;
 const T=(fr,en)=>lang==='en'?en:fr;
 const SW=['ORCA 6','Gaussian 16','VASP','CP2K','Quantum ESPRESSO','GROMACS','LAMMPS','VeloxChem','PyTorch','OpenFOAM'];
+const LIBS=['MPI','OpenMP','BLAS / LAPACK','Intel MKL','ScaLAPACK','FFTW','HDF5','NetCDF','PETSc','CUDA','cuDNN','Boost','Eigen','NumPy / SciPy'];
+let libraries=[];
 const STATUTS={perm:['Permanent·e','Permanent staff'],postdoc:['Post-doctorant·e','Post-doc'],phd:['Doctorant·e','PhD student'],intern:['Stagiaire M1/M2','Master intern'],cdd:['Ingénieur·e CDD','Fixed-term engineer'],ext:['Collaborateur·rice externe','External collaborator']};
 const nf=n=>Number(n||0).toLocaleString(lang==='en'?'en-GB':'fr-FR');
 
@@ -729,6 +735,10 @@ $('#kwInput').addEventListener('keydown',e=>{
 function renderSw(){
   $('#swBox').innerHTML=SW.map(s=>`<button type="button" class="btn sm ${software.includes(s)?'primary':''}" data-s="${s}">${s}</button>`).join('');
   $$('#swBox button').forEach(b=>b.onclick=()=>{const s=b.dataset.s;software=software.includes(s)?software.filter(x=>x!==s):[...software,s];renderSw();save();});
+}
+function renderLibs(){
+  $('#libBox').innerHTML=LIBS.map(s=>`<button type="button" class="btn sm ${libraries.includes(s)?'primary':''}" data-l="${esc(s)}">${esc(s)}</button>`).join('');
+  $$('#libBox button').forEach(b=>b.onclick=()=>{const s=b.dataset.l;libraries=libraries.includes(s)?libraries.filter(x=>x!==s):[...libraries,s];renderLibs();save();});
 }
 
 /* ================= ORCID (API publique, sans clé) ================= */
@@ -975,7 +985,7 @@ function renderReview(){
     sec('Publications','s-pub',[
       ['Articles',articles.filter(a=>a.type!=='patent'&&a.doi.trim()).map(a=>esc(a.doi)).join('\n')||'—'],
       [T('Brevets','Patents'),articles.filter(a=>a.type==='patent'&&a.doi.trim()).map(a=>esc(a.doi)).join('\n')||'—']])+
-    sec(T('Méthodes','Methods'),'s-methodes',[[T('Logiciels','Software'),esc(software.join(', '))||'—'],[T('Méthodes','Methods'),show(v('methods'))],[T('Autres ressources','Other resources'),esc([tiers,v('other')].filter(Boolean).join(' — '))||'—']]);
+    sec(T('Méthodes','Methods'),'s-methodes',[[T('Logiciels','Software'),esc(software.join(', '))||'—'],[T('Bibliothèques','Libraries'),esc([...libraries,v('libs_other')].filter(Boolean).join(', '))||'—'],[T('Méthodes','Methods'),show(v('methods'))],[T('Autres ressources','Other resources'),esc([tiers,v('other')].filter(Boolean).join(' — '))||'—']]);
   const sub=$('#subErr'); if(sub.dataset.bad) showSubErr(JSON.parse(sub.dataset.bad));
 }
 function showSubErr(bad){
@@ -1005,16 +1015,16 @@ $('#btnNew').onclick=()=>resetAll();
 /* ================= brouillon ================= */
 const KEY='cciam-demande-brouillon';
 function collect(){
-  const d={keywords,people,articles,software,tiers:$$('input[name=tier]:checked').map(c=>c.value),access:access()};
+  const d={keywords,people,articles,software,libraries,tiers:$$('input[name=tier]:checked').map(c=>c.value),access:access()};
   $$('#form input[id],#form select[id],#form textarea[id]').forEach(el=>{if(!['kwInput','fileImport','labSearch'].includes(el.id)) d[el.id]=el.type==='checkbox'?el.checked:el.value;});
   return d;
 }
 function apply(d){
-  keywords=d.keywords||[];people=d.people||[];articles=d.articles?.length?d.articles:[{doi:'',ref:'',status:''}];software=d.software||[];
+  keywords=d.keywords||[];people=d.people||[];articles=d.articles?.length?d.articles:[{doi:'',ref:'',status:''}];software=d.software||[];libraries=d.libraries||[];
   Object.entries(d).forEach(([k,x])=>{const el=document.getElementById(k);if(el&&'value' in el&&el.type!=='file'){el.type==='checkbox'?el.checked=!!x:el.value=x??'';el.dispatchEvent(new Event('input'));}});
   $$('input[name=access]').forEach(r=>r.checked=r.value===d.access);
   $$('input[name=tier]').forEach(c=>c.checked=(d.tiers||[]).includes(c.value));
-  updateAccess();updateHealth();updateNature();updateEquiv();renderLab();updateProg();renderKw();renderPeople();renderArts();renderSw();
+  updateAccess();updateHealth();updateNature();updateEquiv();renderLab();updateProg();renderKw();renderPeople();renderArts();renderSw();renderLibs();
 }
 function renderSaveState(){
   $('#saveState').textContent=!saveMsg?T('Brouillon non enregistré','Draft not saved yet')
@@ -1031,7 +1041,7 @@ $('#btnReset').onclick=()=>{if(confirm(T('Effacer tout le formulaire ?','Erase t
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 /* ================= init ================= */
-renderSw();
+renderSw(); renderLibs();
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){apply(d);saveMsg={k:'restored'};}}catch{}
 let l0='fr'; try{l0=localStorage.getItem('cciam-lang')||(navigator.language.startsWith('fr')?'fr':'en');}catch{}
 setLang(l0);

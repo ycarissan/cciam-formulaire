@@ -72,6 +72,7 @@ Demande de ressources CCIAM
 │
 ├─ 8. Méthodes et autres ressources
 │    ├─ Logiciels
+│    ├─ Bibliothèques ── MPI │ OpenMP │ BLAS / LAPACK │ MKL │ FFTW │ HDF5 │ … + autres avec versions
 │    ├─ Méthodes numériques ★ (500 car.)
 │    └─ Autres ressources ── ☐ GENCI ☐ EuroHPC ☐ Autre mésocentre + précisions
 │
