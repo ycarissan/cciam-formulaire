@@ -86,7 +86,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 .orcid-status.ok{color:var(--ok)}.orcid-status.bad{color:var(--err)}
 .orcid-status ul{margin:4px 0 0;padding-left:18px;color:var(--muted)}
 .orcid-status .btn{margin-top:6px}
-.articles .row-item{grid-template-columns:1fr auto auto}
+.articles .row-item{grid-template-columns:auto 1fr auto auto}
+.doi-status a{margin-left:6px}
 @media(max-width:800px){.people .row-item,.articles .row-item{grid-template-columns:1fr}}
 .doi-status{font-size:.8rem;margin-top:4px;color:var(--muted)}
 .doi-status.ok{color:var(--ok)}.doi-status.bad{color:var(--err)}
@@ -142,7 +143,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 <body>
 <header>
   <div>
-    <h1><span data-en="CCIAM — Computing resource request">CCIAM — Demande de ressources de calcul</span> <span class="version" title="Version">v.20261201120403</span></h1>
+    <h1><span data-en="CCIAM — Computing resource request">CCIAM — Demande de ressources de calcul</span> <span class="version" title="Version">v.20261201133836</span></h1>
     <small data-en="Centre de Calcul Intensif d'Aix-Marseille · demo form">Centre de Calcul Intensif d'Aix-Marseille · formulaire de démonstration</small>
   </div>
   <div class="hdr-right">
@@ -427,10 +428,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
   <!-- PUBLICATIONS -->
   <div class="card articles" id="s-pub" data-title="Publications" data-title-en="Publications">
     <h2 data-en="Related publications">Publications liées au projet</h2>
-    <p class="lead" data-en="1 to 5 articles. DOIs are preferred: click <i>Check</i> to fetch the reference from Crossref.">De 1 à 5 articles. Le DOI est préférable : cliquez sur <i>Vérifier</i> pour récupérer la référence sur Crossref.</p>
+    <p class="lead" data-en="1 to 5 publications: articles (DOI preferred: click <i>Check</i> to fetch the reference from Crossref) or patents (publication number, e.g. EP 3 123 456 B1).">De 1 à 5 publications : articles (le DOI est préférable : cliquez sur <i>Vérifier</i> pour récupérer la référence sur Crossref) ou brevets (numéro de publication, ex. EP 3 123 456 B1).</p>
     <div id="artList"></div>
-    <button type="button" class="btn" id="addArt" data-en="+ Add an article">+ Ajouter un article</button>
-    <div class="err-msg" id="artErr" style="margin-top:8px" data-en="At least one article is required.">Au moins un article est requis.</div>
+    <button type="button" class="btn" id="addArt" data-en="+ Add a publication">+ Ajouter une publication</button>
+    <div class="err-msg" id="artErr" style="margin-top:8px" data-en="At least one publication (article or patent) is required.">Au moins une publication (article ou brevet) est requise.</div>
   </div>
 
   <!-- MÉTHODES -->
@@ -876,14 +877,19 @@ $('#co_orcid').addEventListener('input',renderPeople);
 
 /* ================= publications + Crossref ================= */
 function renderArts(){
-  $('#artList').innerHTML=articles.map((a,i)=>`<div class="row-item"><div>
-      <input type="text" placeholder="${T('DOI (10.xxxx/…) ou référence complète','DOI (10.xxxx/…) or full reference')}" value="${esc(a.doi)}" data-a="${i}">
-      <div class="doi-status ${a.status}">${a.ref?esc(a.ref):''}</div></div>
+  $('#artList').innerHTML=articles.map((a,i)=>`<div class="row-item">
+    <select data-type="${i}" aria-label="${T('Type de publication','Publication type')}">
+      <option value="article" ${a.type!=='patent'?'selected':''}>${T('Article','Article')}</option>
+      <option value="patent" ${a.type==='patent'?'selected':''}>${T('Brevet','Patent')}</option></select>
+    <div>
+      <input type="text" placeholder="${a.type==='patent'?T('N° de publication (ex. EP 3 123 456 B1, FR3012345, WO 2020/123456)','Publication number (e.g. EP 3 123 456 B1, FR3012345, WO 2020/123456)'):T('DOI (10.xxxx/…) ou référence complète','DOI (10.xxxx/…) or full reference')}" value="${esc(a.doi)}" data-a="${i}">
+      <div class="doi-status ${a.status}">${a.ref?esc(a.ref):''}${a.type==='patent'&&a.status==='ok'?patentLinks(a.doi):''}</div></div>
     <button type="button" class="btn sm" data-chk="${i}">${T('Vérifier','Check')}</button>
     <button type="button" class="btn sm danger" data-rm="${i}" ${articles.length<2?'disabled':''}>✕</button></div>`).join('');
   $('#addArt').disabled=articles.length>=5;
+  $$('[data-type]').forEach(el=>el.onchange=()=>{const a=articles[el.dataset.type];a.type=el.value;a.ref='';a.status='';renderArts();save();});
   $$('[data-a]').forEach(el=>{el.oninput=()=>{const a=articles[el.dataset.a];a.doi=el.value;a.ref='';a.status='';save();};
-    el.onblur=()=>{const i=+el.dataset.a; setTimeout(()=>{const a=articles[i]; if(a&&extractDoi(a.doi)&&!a.status) checkDoi(i);},0);};
+    el.onblur=()=>{const i=+el.dataset.a; setTimeout(()=>{const a=articles[i]; if(a&&!a.status&&(a.type==='patent'?a.doi.trim():extractDoi(a.doi))) checkDoi(i);},0);};
     el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();checkDoi(+el.dataset.a);}};});
   $$('[data-rm]').forEach(b=>b.onclick=()=>{articles.splice(+b.dataset.rm,1);renderArts();save();});
   $$('[data-chk]').forEach(b=>b.onclick=()=>checkDoi(+b.dataset.chk));
@@ -912,7 +918,25 @@ async function lookupDoi(doi){
   if(!r.ok) throw new Error('doi.org '+r.status);
   return await r.json();
 }
+/* Brevets : pas d'API ouverte sans clé utilisable depuis le navigateur -> contrôle du format
+   et normalisation au format Espacenet (pays + numéro + code de type), avec liens de vérification. */
+function normPatent(t){
+  const m=String(t||'').toUpperCase().trim().match(/^([A-Z]{2})[\s.-]*(\d[\d\s.,\/-]*\d)\s*([A-Z]\d?)?$/);
+  if(!m) return null;
+  const num=m[2].replace(/[\s.,\/-]/g,'');
+  if(num.length<5||num.length>13) return null;
+  return m[1]+num+(m[3]||'');
+}
+const patentLinks=pn=>` <a href="https://worldwide.espacenet.com/patent/search?q=pn%3D${encodeURIComponent(pn)}" target="_blank" rel="noopener">Espacenet ↗</a>`+
+  `<a href="https://patents.google.com/patent/${encodeURIComponent(pn)}" target="_blank" rel="noopener">Google Patents ↗</a>`;
+function checkPatent(a){
+  const pn=normPatent(a.doi);
+  if(!pn){a.ref=T('✗ Numéro de brevet non reconnu. Format attendu : code pays + numéro (+ code de type), ex. EP3123456B1.','✗ Patent number not recognised. Expected: country code + number (+ kind code), e.g. EP3123456B1.');a.status='bad';}
+  else{a.doi=pn;a.ref=T(`✓ Brevet ${pn} — vérifiez-le sur :`,`✓ Patent ${pn} — check it on:`);a.status='ok';}
+  renderArts(); save();
+}
 async function checkDoi(i){
+  if(articles[i].type==='patent') return checkPatent(articles[i]);
   const a=articles[i], doi=extractDoi(a.doi);
   if(!doi){a.ref=T('Pas un DOI — conservé comme référence libre.','Not a DOI — kept as a free-text reference.');a.status='';renderArts();return;}
   a.doi=doi; a.ref=T('Vérification…','Checking…');a.status='checking';setTimeout(renderArts,0);
@@ -948,7 +972,9 @@ function renderReview(){
       [T('Données de santé','Health data'),show(selText('health'))+(v('health')==='yes'?'<br>'+show(v('health_det')):'')],
       [T('Données personnelles (RGPD)','Personal data (GDPR)'),show(selText('rgpd'))+(v('rgpd')==='yes'?'<br>'+show(v('rgpd_det')):'')]])+
     sec(A?T(...ACCESS[A]):T('Type d\'accès','Access type'),'s-config',conf)+
-    sec('Publications','s-pub',[['Articles',articles.filter(a=>a.doi).map(a=>esc(a.doi)).join('\n')||show('')]])+
+    sec('Publications','s-pub',[
+      ['Articles',articles.filter(a=>a.type!=='patent'&&a.doi.trim()).map(a=>esc(a.doi)).join('\n')||'—'],
+      [T('Brevets','Patents'),articles.filter(a=>a.type==='patent'&&a.doi.trim()).map(a=>esc(a.doi)).join('\n')||'—']])+
     sec(T('Méthodes','Methods'),'s-methodes',[[T('Logiciels','Software'),esc(software.join(', '))||'—'],[T('Méthodes','Methods'),show(v('methods'))],[T('Autres ressources','Other resources'),esc([tiers,v('other')].filter(Boolean).join(' — '))||'—']]);
   const sub=$('#subErr'); if(sub.dataset.bad) showSubErr(JSON.parse(sub.dataset.bad));
 }

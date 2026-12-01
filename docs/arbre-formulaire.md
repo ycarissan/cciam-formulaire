@@ -66,7 +66,9 @@ Demande de ressources CCIAM
 │         │        (avertissement si le choix diffère)
 │         └─ Usage prévu (500 car.)
 │
-├─ 7. Publications ── 1 à 5 DOI, au moins 1 ★ (vérifiés via Crossref / doi.org)
+├─ 7. Publications ── 1 à 5, au moins 1 ★
+│    ├─ Article ──► DOI (vérifié via Crossref / doi.org) ou référence libre
+│    └─ Brevet ──► n° de publication (format contrôlé, liens Espacenet / Google Patents)
 │
 ├─ 8. Méthodes et autres ressources
 │    ├─ Logiciels
