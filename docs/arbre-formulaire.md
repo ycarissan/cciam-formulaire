@@ -1,0 +1,69 @@
+# Arbre des choix du formulaire de demande de ressources CCIAM
+
+Parcours du formulaire ([index.html](../index.html)), étape par étape.
+Seule l'étape « Type d'accès » fait bifurquer le parcours ; les autres étapes
+sont communes à toutes les demandes.
+
+★ = obligatoire
+
+```
+Demande de ressources CCIAM
+│
+├─ 1. Projet
+│    ├─ Acronyme ★ (20 car.)
+│    └─ Titre ★ (200 car.)
+│
+├─ 2. Type d'accès ★ ─────────────────────────── seul vrai embranchement
+│    │
+│    ├─ A. Accès découverte  (≤ 5 000 h éq. CPU, 6 mois, non renouvelable)
+│    │    ├─ Heures CPU / Heures GPU   (1 h GPU = 120 h CPU ; total ★ > 0 et ≤ 5 000)
+│    │    ├─ Date de début souhaitée
+│    │    └─ Objectif du test ★ (500 car.)
+│    │
+│    ├─ B. Accès production  (session : dépôt avant le 31/01/2027)
+│    │    ├─ Heures CPU / Heures GPU   (total ★ > 0)
+│    │    └─ Justification du volume ★ (500 car.)
+│    │
+│    └─ C. Machines virtuelles
+│         ├─ Image ★ ── Ubuntu 24.04 │ Rocky 9 │ Ubuntu + CUDA 12 │ JupyterHub │ RStudio Server
+│         ├─ Gabarit ★ ── Petit │ Moyen │ Grand │ GPU
+│         ├─ Nombre de VM ★ (1 à 20)
+│         ├─ Durée ★ ── 1 │ 3 │ 6 │ 12 mois
+│         ├─ Projet de rattachement ★ ── Aucun │ 4D-omics │ Mesosud Santé │ Massilia
+│         │     └─ présélectionné si labo = INT ou Institut Laënnec → 4D-omics
+│         │        (avertissement si le choix diffère)
+│         ├─ Données de santé ? ★
+│         │     ├─ Non
+│         │     └─ Oui ──► Précisions ★ (nature, origine, autorisations ; 500 car.)
+│         └─ Usage prévu (500 car.)
+│
+├─ 3. Responsable
+│    ├─ Prénom ★, Nom ★, Courriel ★, Téléphone
+│    ├─ Fonction ★ ── PR │ MCF │ DR │ CR │ IR │ IE │ Autre poste permanent
+│    ├─ Laboratoire ★
+│    │     ├─ Recherche dans le RNSR (sigle, nom, n° d'unité, ville)
+│    │     └─ ☐ « non référencée » ──► nom saisi librement ★
+│    └─ ☐ Poste permanent en France ★
+│
+├─ 4. Équipe ── personnes impliquées (nom ★ + courriel valide ★ pour chacune)
+│
+├─ 5. Projet scientifique
+│    ├─ Description ★ (1 500 car.)
+│    ├─ Mots-clés ★ (au moins 1)
+│    └─ Comité thématique GENCI ★ ── CT1 … CT10
+│
+├─ 6. Publications ── 1 à 5 DOI, au moins 1 ★ (vérifiés via Crossref / doi.org)
+│
+├─ 7. Méthodes et autres ressources
+│    ├─ Logiciels
+│    ├─ Méthodes numériques ★ (500 car.)
+│    └─ Autres ressources ── ☐ GENCI ☐ EuroHPC ☐ Autre mésocentre + précisions
+│
+└─ 8. Récapitulatif ── ☐ Charte acceptée ★ ──► Envoi (réf. CCIAM-AAAA-{A|B|C}nnnn)
+```
+
+## Où modifier
+
+- Laboratoires rattachés à un projet (4D-omics, Mesosud Santé, Massilia) :
+  table `PROG_LABS` dans `index.html`.
+- Annuaire RNSR : `python3 scripts/maj_rnsr.py` régénère `rnsr-data.js`.
