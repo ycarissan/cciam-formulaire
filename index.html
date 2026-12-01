@@ -17,6 +17,8 @@ header{background:var(--brand);color:#fff;padding:18px 32px;display:flex;align-i
 header h1{margin:0;font-size:1.15rem;font-weight:600}
 header h1 .version{font-size:.6em;font-weight:400;opacity:.7;margin-left:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 header small{opacity:.8}
+header small a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+header small a:hover{opacity:.85}
 .save-state{font-size:.8rem;opacity:.85}
 .layout{display:grid;grid-template-columns:270px 1fr;gap:28px;max-width:1180px;margin:28px auto;padding:0 24px}
 @media(max-width:860px){.layout{grid-template-columns:1fr}.stepper{position:static!important}}
@@ -143,8 +145,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 <body>
 <header>
   <div>
-    <h1><span data-en="CCIAM — Computing resource request">CCIAM — Demande de ressources de calcul</span> <span class="version" title="Version">v.20261201134748</span></h1>
-    <small data-en="Centre de Calcul Intensif d'Aix-Marseille · demo form">Centre de Calcul Intensif d'Aix-Marseille · formulaire de démonstration</small>
+    <h1><span data-en="CCIAM — Computing resource request">CCIAM — Demande de ressources de calcul</span> <span class="version" title="Version">v.20261201144933</span></h1>
+    <small data-en="Centre de Calcul Intensif d'Aix-Marseille · demo form · <a href=&quot;docs/arbre-formulaire.html&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Decision tree of the form ↗</a>">Centre de Calcul Intensif d'Aix-Marseille · formulaire de démonstration · <a href="docs/arbre-formulaire.html" target="_blank" rel="noopener">Arbre des choix du formulaire ↗</a></small>
   </div>
   <div class="hdr-right">
     <div class="save-state" id="saveState"></div>
